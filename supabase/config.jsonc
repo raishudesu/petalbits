@@ -1,0 +1,26 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Only what differs from the defaults. Ports are 553xx, so other local Supabase projects can run at the same time.
+  // Local only: review the rate limits and URLs before using this file for a hosted project.
+  "project_id": "petalbits",
+  "api": { "port": 55321 },
+  "db": { "port": 55322, "shadow_port": 55320, "major_version": 17, "seed": { "enabled": false } },
+  "studio": { "enabled": true, "port": 55323 },
+  "local_smtp": { "enabled": true, "port": 55324 },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    // 3210 is the port of the browser tests.
+    "additional_redirect_urls": ["http://localhost:3000/", "http://localhost:3210/"],
+    "enable_signup": true,
+    // Every player starts as a guest.
+    "enable_anonymous_sign_ins": true,
+    // Without this, Supabase attaches any typed address to a farm without proof that the player owns it.
+    "email": { "enable_confirmations": true },
+    // High, because every test run creates new guests.
+    "rate_limit": { "anonymous_users": 1000 }
+  }
+}

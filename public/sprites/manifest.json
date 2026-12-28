@@ -1,0 +1,804 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 160,
+    "height": 200
+  },
+  "layerOrder": [
+    "hair.back",
+    "avatar/body",
+    "outfit.main",
+    "face",
+    "glasses",
+    "hair.front",
+    "hat",
+    "wrap.back",
+    "greenery",
+    "blooms",
+    "wrap.front",
+    "ribbon",
+    "outfit.sleeves",
+    "avatar/hands"
+  ],
+  "recolorKeys": {
+    "skin": [
+      "#ff0001",
+      "#cc0001",
+      "#990001",
+      "#660001"
+    ],
+    "hair": [
+      "#00ff01",
+      "#00cc01",
+      "#009901",
+      "#006601"
+    ],
+    "outfit": [
+      "#0001ff",
+      "#0001cc",
+      "#000199",
+      "#000166"
+    ]
+  },
+  "ramps": {
+    "skin": [
+      {
+        "id": "porcelain",
+        "name": "Porcelain",
+        "colors": [
+          "#fff4e8",
+          "#ffdcc4",
+          "#f0a088",
+          "#401820"
+        ]
+      },
+      {
+        "id": "peach",
+        "name": "Peach",
+        "colors": [
+          "#ffe0b8",
+          "#ffc090",
+          "#e88058",
+          "#401818"
+        ]
+      },
+      {
+        "id": "honey",
+        "name": "Honey",
+        "colors": [
+          "#ffc880",
+          "#f0a050",
+          "#c06828",
+          "#381810"
+        ]
+      },
+      {
+        "id": "caramel",
+        "name": "Caramel",
+        "colors": [
+          "#e8a060",
+          "#c87838",
+          "#904818",
+          "#301410"
+        ]
+      },
+      {
+        "id": "cocoa",
+        "name": "Cocoa",
+        "colors": [
+          "#c88048",
+          "#a86030",
+          "#783818",
+          "#281010"
+        ]
+      },
+      {
+        "id": "espresso",
+        "name": "Espresso",
+        "colors": [
+          "#a06040",
+          "#7c4428",
+          "#542814",
+          "#1c0c0c"
+        ]
+      }
+    ],
+    "hair": [
+      {
+        "id": "black",
+        "name": "Soft black",
+        "colors": [
+          "#7070a0",
+          "#383858",
+          "#242440",
+          "#100c18"
+        ]
+      },
+      {
+        "id": "brown",
+        "name": "Brown",
+        "colors": [
+          "#c87838",
+          "#884018",
+          "#582408",
+          "#240c08"
+        ]
+      },
+      {
+        "id": "ginger",
+        "name": "Ginger",
+        "colors": [
+          "#ffb040",
+          "#f06810",
+          "#b03808",
+          "#380c08"
+        ]
+      },
+      {
+        "id": "blonde",
+        "name": "Blonde",
+        "colors": [
+          "#fff4a0",
+          "#ffd030",
+          "#e09010",
+          "#402008"
+        ]
+      },
+      {
+        "id": "pink",
+        "name": "Pink",
+        "colors": [
+          "#ffd0e8",
+          "#ff80b8",
+          "#d83888",
+          "#380c28"
+        ]
+      },
+      {
+        "id": "lavender",
+        "name": "Lavender",
+        "colors": [
+          "#e8d0ff",
+          "#b080ff",
+          "#7840d0",
+          "#200c40"
+        ]
+      },
+      {
+        "id": "silver",
+        "name": "Silver",
+        "colors": [
+          "#ffffff",
+          "#d0d8e8",
+          "#8890b0",
+          "#202038"
+        ]
+      }
+    ],
+    "outfit": [
+      {
+        "id": "rose",
+        "name": "Rose",
+        "colors": [
+          "#ffa0b8",
+          "#f04070",
+          "#b01848",
+          "#300818"
+        ]
+      },
+      {
+        "id": "cream",
+        "name": "Cream",
+        "colors": [
+          "#ffffff",
+          "#fff0d0",
+          "#e0b888",
+          "#382018"
+        ]
+      },
+      {
+        "id": "lavender",
+        "name": "Lavender",
+        "colors": [
+          "#e0c0ff",
+          "#a870f8",
+          "#7038c8",
+          "#200c40"
+        ]
+      },
+      {
+        "id": "sage",
+        "name": "Sage",
+        "colors": [
+          "#b8f090",
+          "#58b850",
+          "#287840",
+          "#0c2818"
+        ]
+      },
+      {
+        "id": "butter",
+        "name": "Butter",
+        "colors": [
+          "#fff8a0",
+          "#ffd840",
+          "#e89818",
+          "#402008"
+        ]
+      },
+      {
+        "id": "denim",
+        "name": "Denim",
+        "colors": [
+          "#80b8ff",
+          "#3870e0",
+          "#1c40a0",
+          "#0c1438"
+        ]
+      },
+      {
+        "id": "cocoa",
+        "name": "Cocoa",
+        "colors": [
+          "#d09058",
+          "#985830",
+          "#683418",
+          "#28100c"
+        ]
+      }
+    ]
+  },
+  "slots": [
+    {
+      "x": 68,
+      "y": 98,
+      "accepts": [
+        "greenery"
+      ],
+      "flip": false
+    },
+    {
+      "x": 92,
+      "y": 98,
+      "accepts": [
+        "greenery"
+      ],
+      "flip": true
+    },
+    {
+      "x": 46,
+      "y": 102,
+      "accepts": [
+        "greenery"
+      ],
+      "flip": false
+    },
+    {
+      "x": 114,
+      "y": 102,
+      "accepts": [
+        "greenery"
+      ],
+      "flip": true
+    },
+    {
+      "x": 80,
+      "y": 98,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 62,
+      "y": 100,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 98,
+      "y": 100,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 52,
+      "y": 110,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 108,
+      "y": 110,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 72,
+      "y": 110,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 88,
+      "y": 110,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 62,
+      "y": 120,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 98,
+      "y": 120,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    },
+    {
+      "x": 80,
+      "y": 122,
+      "accepts": [
+        "flower",
+        "filler"
+      ],
+      "flip": false
+    }
+  ],
+  "sprites": [
+    {
+      "id": "rose",
+      "type": "flower",
+      "name": "Rose",
+      "files": {
+        "main": "flower/rose.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "tulip",
+      "type": "flower",
+      "name": "Tulip",
+      "files": {
+        "main": "flower/tulip.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "sunflower",
+      "type": "flower",
+      "name": "Sunflower",
+      "files": {
+        "main": "flower/sunflower.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "daisy",
+      "type": "flower",
+      "name": "Daisy",
+      "files": {
+        "main": "flower/daisy.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "peony",
+      "type": "flower",
+      "name": "Peony",
+      "files": {
+        "main": "flower/peony.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "lily",
+      "type": "flower",
+      "name": "Lily",
+      "files": {
+        "main": "flower/lily.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "hydrangea",
+      "type": "flower",
+      "name": "Hydrangea",
+      "files": {
+        "main": "flower/hydrangea.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "carnation",
+      "type": "flower",
+      "name": "Carnation",
+      "files": {
+        "main": "flower/carnation.png"
+      },
+      "width": 24,
+      "height": 24,
+      "recolor": null
+    },
+    {
+      "id": "babys-breath",
+      "type": "filler",
+      "name": "Baby's breath",
+      "files": {
+        "main": "filler/babys-breath.png"
+      },
+      "width": 16,
+      "height": 16,
+      "recolor": null
+    },
+    {
+      "id": "lavender",
+      "type": "filler",
+      "name": "Lavender",
+      "files": {
+        "main": "filler/lavender.png"
+      },
+      "width": 16,
+      "height": 16,
+      "recolor": null
+    },
+    {
+      "id": "waxflower",
+      "type": "filler",
+      "name": "Waxflower",
+      "files": {
+        "main": "filler/waxflower.png"
+      },
+      "width": 16,
+      "height": 16,
+      "recolor": null
+    },
+    {
+      "id": "eucalyptus",
+      "type": "greenery",
+      "name": "Eucalyptus",
+      "files": {
+        "main": "greenery/eucalyptus.png"
+      },
+      "width": 24,
+      "height": 32,
+      "recolor": null
+    },
+    {
+      "id": "fern",
+      "type": "greenery",
+      "name": "Fern",
+      "files": {
+        "main": "greenery/fern.png"
+      },
+      "width": 24,
+      "height": 32,
+      "recolor": null
+    },
+    {
+      "id": "kraft",
+      "type": "wrap",
+      "name": "Kraft paper",
+      "files": {
+        "back": "wrap/kraft-back.png",
+        "front": "wrap/kraft-front.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "pink-paper",
+      "type": "wrap",
+      "name": "Pink paper",
+      "files": {
+        "back": "wrap/pink-paper-back.png",
+        "front": "wrap/pink-paper-front.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "bow",
+      "type": "ribbon",
+      "name": "Bow",
+      "files": {
+        "main": "ribbon/bow.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "body",
+      "type": "avatar",
+      "name": "Body",
+      "files": {
+        "main": "avatar/body.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "skin"
+    },
+    {
+      "id": "hands",
+      "type": "avatar",
+      "name": "Hands",
+      "files": {
+        "main": "avatar/hands.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "skin"
+    },
+    {
+      "id": "happy",
+      "type": "face",
+      "name": "Happy",
+      "files": {
+        "main": "face/happy.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "shy",
+      "type": "face",
+      "name": "Shy",
+      "files": {
+        "main": "face/shy.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "wink",
+      "type": "face",
+      "name": "Wink",
+      "files": {
+        "main": "face/wink.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "bob",
+      "type": "hair",
+      "name": "Bob",
+      "files": {
+        "back": "hair/bob-back.png",
+        "front": "hair/bob-front.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "hair"
+    },
+    {
+      "id": "long",
+      "type": "hair",
+      "name": "Long",
+      "files": {
+        "back": "hair/long-back.png",
+        "front": "hair/long-front.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "hair"
+    },
+    {
+      "id": "short",
+      "type": "hair",
+      "name": "Short",
+      "files": {
+        "back": "hair/short-back.png",
+        "front": "hair/short-front.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "hair"
+    },
+    {
+      "id": "curly",
+      "type": "hair",
+      "name": "Curly",
+      "files": {
+        "back": "hair/curly-back.png",
+        "front": "hair/curly-front.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "hair"
+    },
+    {
+      "id": "overalls",
+      "type": "outfit",
+      "name": "Overalls",
+      "files": {
+        "main": "outfit/overalls.png",
+        "sleeves": "outfit/overalls-sleeves.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "outfit"
+    },
+    {
+      "id": "dress",
+      "type": "outfit",
+      "name": "Dress",
+      "files": {
+        "main": "outfit/dress.png",
+        "sleeves": "outfit/dress-sleeves.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "outfit"
+    },
+    {
+      "id": "sweater",
+      "type": "outfit",
+      "name": "Sweater",
+      "files": {
+        "main": "outfit/sweater.png",
+        "sleeves": "outfit/sweater-sleeves.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": "outfit"
+    },
+    {
+      "id": "round",
+      "type": "glasses",
+      "name": "Round glasses",
+      "files": {
+        "main": "glasses/round.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "square",
+      "type": "glasses",
+      "name": "Square glasses",
+      "files": {
+        "main": "glasses/square.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "sunglasses",
+      "type": "glasses",
+      "name": "Sunglasses",
+      "files": {
+        "main": "glasses/sunglasses.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "hearts",
+      "type": "glasses",
+      "name": "Heart glasses",
+      "files": {
+        "main": "glasses/hearts.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "beanie",
+      "type": "hat",
+      "name": "Beanie",
+      "files": {
+        "main": "hat/beanie.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "straw-hat",
+      "type": "hat",
+      "name": "Straw hat",
+      "files": {
+        "main": "hat/straw-hat.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "cap",
+      "type": "hat",
+      "name": "Cap",
+      "files": {
+        "main": "hat/cap.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "flower-crown",
+      "type": "hat",
+      "name": "Flower crown",
+      "files": {
+        "main": "hat/flower-crown.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "cat-ears",
+      "type": "hat",
+      "name": "Cat ears",
+      "files": {
+        "main": "hat/cat-ears.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    },
+    {
+      "id": "crown",
+      "type": "hat",
+      "name": "Crown",
+      "files": {
+        "main": "hat/crown.png"
+      },
+      "width": 160,
+      "height": 200,
+      "recolor": null
+    }
+  ]
+}

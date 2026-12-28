@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-pixel: var(--font-geist-pixel), ui-monospace, monospace;
+  --color-ink: #1c1420;
+  --color-paper: #ffffff;
+  --color-muted: #6b6b6b;
+  --color-line: #e9e9e9;
+  --color-strong: #d4d4d4;
+  --color-rose: #c42d5c;
+  --color-petal: #fdeef3;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+}
+
+body {
+  background: #88cc58;
+  color: var(--color-ink);
+}
+
+/* Menu panels, from petalbit. */
+@layer components {
+  .pixelated {
+    image-rendering: pixelated;
+  }
+  .micro-label {
+    @apply font-mono text-[11px] leading-normal font-normal tracking-wider text-muted uppercase;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-paper;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm border border-strong bg-paper px-4 py-2 font-mono text-xs tracking-wide uppercase transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-strong;
+  }
+  .btn-round {
+    @apply size-11 p-0 text-base;
+  }
+  .chip {
+    @apply flex min-h-11 cursor-pointer items-center rounded-sm border border-strong bg-paper px-4 py-2 transition-colors hover:border-ink has-checked:border-rose has-checked:bg-petal has-checked:text-rose;
+  }
+  .swatch {
+    @apply size-11 cursor-pointer rounded-sm border border-ink/15 has-checked:ring-2 has-checked:ring-ink has-checked:ring-offset-2;
+  }
+  .chip:has(:focus-visible),
+  .swatch:has(:focus-visible) {
+    outline: 2px solid var(--color-rose);
+    outline-offset: 5px;
+  }
+  .spot {
+    @apply absolute cursor-pointer rounded-sm border border-dashed border-strong bg-center bg-no-repeat hover:border-ink aria-pressed:border-solid aria-pressed:border-rose aria-pressed:bg-petal;
+    background-size: contain;
+    image-rendering: pixelated;
+  }
+}
+
+/* Game overlay. */
+@layer components {
+  .xp-bar {
+    @apply h-2.5 w-full appearance-none overflow-hidden rounded-sm border border-ink bg-petal;
+  }
+  .xp-bar::-webkit-progress-bar {
+    background: transparent;
+  }
+  .xp-bar::-webkit-progress-value {
+    background: var(--color-rose);
+  }
+  .xp-bar::-moz-progress-bar {
+    background: var(--color-rose);
+  }
+  .notice {
+    @apply block rounded-md bg-ink px-3 py-2 text-center font-pixel text-sm text-white;
+    animation: notice 4s forwards;
+  }
+}
+
+@keyframes notice {
+  90% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}

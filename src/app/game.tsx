@@ -1,0 +1,61 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { AccountPanel } from "@/features/account/keep-farm/account-panel";
+import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
+import { ProgressCard } from "@/features/farm/show-progress/progress-card";
+import { ShopPanel } from "@/features/shop/trade/shop-panel";
+import { FarmGame } from "@/features/world/walk-farm/farm-game";
+import { openFarm, useGame } from "@/shared/game/farm-store";
+
+let opened = false;
+
+export function Game() {
+  const { farm, failed, notice } = useGame();
+  const [panel, setPanel] = useState<"shop" | "account" | null>(null);
+  const close = () => setPanel(null);
+
+  useEffect(() => {
+    if (opened) return; // React runs effects twice in development. Two calls would make two guests.
+    opened = true;
+    void openFarm();
+  }, []);
+
+  if (failed) {
+    return (
+      <div className="grid justify-items-start gap-3 p-6">
+        <p>Your farm did not open. Check your connection and try again.</p>
+        <button type="button" className="btn" onClick={openFarm}>Try again</button>
+      </div>
+    );
+  }
+  if (!farm) return <p className="p-6">Walking to the farm...</p>;
+
+  return (
+    <>
+      <FarmGame />
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 *:pointer-events-none [&_button]:pointer-events-auto [&_ul]:pointer-events-auto">
+        <div className="flex items-start justify-between gap-2">
+          <ProgressCard />
+          <div className="flex gap-2">
+            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("shop")}>Shop</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("account")}>Account</button>
+          </div>
+        </div>
+        <div className="grid justify-items-center gap-2">
+          <p role="status">
+            {notice && <span key={notice.key} className="notice">{notice.text}</span>}
+          </p>
+          {farm.xp === 0 && (
+            <p className="rounded-md bg-ink/80 px-3 py-2 text-center font-pixel text-sm text-white">
+              Walk with WASD, arrows, or by holding the screen. Tap a plot, or stand on it and press E, to plant, water and harvest.
+            </p>
+          )}
+          <SeedBar onShop={() => setPanel("shop")} />
+        </div>
+      </div>
+      {panel === "shop" && <ShopPanel onClose={close} />}
+      {panel === "account" && <AccountPanel onClose={close} />}
+    </>
+  );
+}

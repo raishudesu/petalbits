@@ -1,0 +1,14 @@
+*.old
+*.tsbuildinfo
+.claude/settings.local.json
+.env
+.env.*
+.next/
+__pycache__/
+next-env.d.ts
+node_modules/
+!.env.example
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
