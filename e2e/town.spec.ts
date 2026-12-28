@@ -86,9 +86,10 @@ test("the shop in town opens with E, and the road leads back to the farm", async
   await page.screenshot({ path: info.outputPath("map-farm.png") });
   await walkToTown(page);
   await expect(map.getByText("You are here: Town")).toBeVisible();
-  // From tile 9 of the farm to about tile 2 of the town, at 3 pixels a tile.
-  await expect.poll(async () => (await pin()) - home).toBeGreaterThan(90);
-  expect((await pin()) - home).toBeLessThan(125);
+  // From tile 9 of the farm to about tile 2 of the town, at 3 pixels a tile. Phones show only the town, 40 tiles less.
+  const least = info.project.name === "phone" ? -30 : 90;
+  await expect.poll(async () => (await pin()) - home).toBeGreaterThan(least);
+  expect((await pin()) - home).toBeLessThan(least + 35);
   await page.screenshot({ path: info.outputPath("map-town.png") });
   await map.getByRole("button", { name: "Hide" }).click();
   await expect(map).toBeHidden();

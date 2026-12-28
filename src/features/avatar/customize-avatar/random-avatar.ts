@@ -1,18 +1,21 @@
-import { RAMPS, spritesOf } from "@/shared/scene/manifest";
+import { toBuy } from "@/shared/game/wardrobe";
+import { RAMPS, spritesOf, type SpriteType } from "@/shared/scene/manifest";
 import type { Avatar } from "@/shared/scene/scene";
 
 const pick = (items: { id: string }[]) => items[Math.floor(Math.random() * items.length)].id;
-const maybe = (items: { id: string }[]) => (Math.random() < 0.5 ? pick(items) : null);
+const maybe = (items: { id: string }[]) => (items.length > 0 && Math.random() < 0.5 ? pick(items) : null);
 
-export function randomAvatar(): Avatar {
+/** Uses only free things and things the player owns, so the look can always be saved. */
+export function randomAvatar(owned: string[]): Avatar {
+  const usable = (type: SpriteType) => spritesOf(type).filter(({ id }) => toBuy([`${type}:${id}`], owned).cost === 0);
   return {
     skin: pick(RAMPS.skin),
     hair: pick(spritesOf("hair")),
     hairColor: pick(RAMPS.hair),
     face: pick(spritesOf("face")),
-    outfit: pick(spritesOf("outfit")),
+    outfit: pick(usable("outfit")),
     outfitColor: pick(RAMPS.outfit),
-    glasses: maybe(spritesOf("glasses")),
-    hat: maybe(spritesOf("hat")),
+    glasses: maybe(usable("glasses")),
+    hat: maybe(usable("hat")),
   };
 }

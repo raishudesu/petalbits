@@ -8,11 +8,11 @@ export type Region = { place: Place; name: string; map: TileMap; labels: { tile:
 
 const HEAD_HEIGHT = 15; // The part of the walker above the shoulders.
 
-function RegionPicture({ region: { map, labels } }: { region: Region }) {
+function RegionPicture({ region: { map, labels }, here }: { region: Region; here: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => drawMap(canvas.current!.getContext("2d")!, map), [map]);
   return (
-    <div className="relative">
+    <div className={`relative first:[&>canvas]:rounded-bl-md last:[&>canvas]:rounded-br-md max-sm:[&>canvas]:rounded-b-md ${here ? "z-10" : "max-sm:hidden"}`}>
       <canvas ref={canvas} width={map.width * SCALE} height={map.height * SCALE} className="pixelated block" />
       {labels.map(({ tile, text }) => {
         const { x, y } = map.findTile(tile);
@@ -23,12 +23,13 @@ function RegionPicture({ region: { map, labels } }: { region: Region }) {
           </span>
         );
       })}
+      {here && <Pin />}
     </div>
   );
 }
 
 /** The player's own head. Its point stands where the player stands, on every frame. */
-function Pin({ offset }: { offset: number }) {
+function Pin() {
   const { avatar } = useGame();
   const pin = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLCanvasElement>(null);
@@ -50,12 +51,12 @@ function Pin({ offset }: { offset: number }) {
     // Moves the element itself, because rendering React on every frame would slow the game down.
     const follow = () => {
       const { x, y } = playerPosition;
-      pin.current!.style.transform = `translate(${Math.round((offset + x) * SCALE)}px, ${Math.round(y * SCALE)}px)`;
+      pin.current!.style.transform = `translate(${Math.round(x * SCALE)}px, ${Math.round(y * SCALE)}px)`;
       frame = requestAnimationFrame(follow);
     };
     follow();
     return () => cancelAnimationFrame(frame);
-  }, [offset]);
+  }, []);
 
   return (
     <div ref={pin} data-testid="you" className="absolute top-0 left-0 size-0">
@@ -67,25 +68,23 @@ function Pin({ offset }: { offset: number }) {
   );
 }
 
-/** Always on screen until the player hides it. The places stand side by side from west to east. */
+/**
+ * Always on screen until the player hides it. The places stand side by side from west to east. Phones show only the place
+ * the player is in, because the whole map would cover the plots.
+ */
 export function MiniMap({ regions }: { regions: Region[] }) {
   const { place, mapHidden } = useGame();
   if (mapHidden) {
     return <button type="button" className="btn justify-self-start" onClick={toggleMap}>Show map</button>;
   }
-  const here = regions.findIndex((region) => region.place === place);
-  const offset = regions.slice(0, here).reduce((sum, { map }) => sum + map.width, 0);
   return (
     <section aria-label="Map" className="panel w-fit">
       <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-2 font-pixel text-xs">
-        <p>You are here: {regions[here].name}</p>
+        <p><span className="max-sm:sr-only">You are here: </span>{regions.find((region) => region.place === place)!.name}</p>
         <button type="button" className="btn btn-quiet" onClick={toggleMap}>Hide</button>
       </div>
-      <div className="relative border-t-2 border-ink" aria-hidden="true">
-        <div className="flex overflow-hidden rounded-b-md">
-          {regions.map((region) => <RegionPicture key={region.place} region={region} />)}
-        </div>
-        <Pin offset={offset} />
+      <div className="flex border-t-2 border-ink" aria-hidden="true">
+        {regions.map((region) => <RegionPicture key={region.place} region={region} here={region.place === place} />)}
       </div>
     </section>
   );

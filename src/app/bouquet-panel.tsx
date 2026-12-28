@@ -3,7 +3,8 @@ import { FlowerArranger } from "@/features/bouquet/arrange-flowers/flower-arrang
 import { WrapChooser } from "@/features/bouquet/choose-wrap/wrap-chooser";
 import { FlowerPicker } from "@/features/bouquet/pick-flowers/flower-picker";
 import { buyerPrice } from "@/shared/game/bouquet-value";
-import { makeBouquet, useGame } from "@/shared/game/farm-store";
+import { buyItems, makeBouquet, useGame } from "@/shared/game/farm-store";
+import { toBuy } from "@/shared/game/wardrobe";
 import { type Bouquet, DEFAULT_BOUQUET, hasEnoughBlooms } from "@/shared/scene/scene";
 import { SceneCanvas } from "@/shared/scene/scene-canvas";
 import { Panel } from "@/shared/ui/panel";
@@ -22,11 +23,12 @@ export function BouquetPanel({ draft, onDraft, onClose }: {
   if (!farm) return null;
 
   const change = (part: Partial<Bouquet>) => onDraft({ ...draft, ...part });
+  const purchase = toBuy([`wrap:${draft.wrap}`], farm.wardrobe);
   const stock = Object.fromEntries(Object.entries(farm.inventory).map(([id, { stems }]) => [id, stems]));
 
   async function make() {
     setBusy(true);
-    const made = await makeBouquet(draft);
+    const made = (purchase.cost === 0 || await buyItems(purchase)) && await makeBouquet(draft);
     setBusy(false);
     setProblem(!made);
     if (!made) return;
@@ -42,7 +44,9 @@ export function BouquetPanel({ draft, onDraft, onClose }: {
           <p>{hasEnoughBlooms(draft)
             ? `The flower buyer pays ${buyerPrice(draft.slots).toLocaleString("en")} coins for this one.`
             : "Pick at least 3 flowers or fillers. Greenery is extra."}</p>
-          <button type="button" className="btn" disabled={busy || !hasEnoughBlooms(draft)} onClick={make}>Make bouquet</button>
+          <button type="button" className="btn" disabled={busy || !hasEnoughBlooms(draft) || farm.coins < purchase.cost} onClick={make}>
+            {purchase.cost ? `Buy wrap for ${purchase.cost} and make` : "Make bouquet"}
+          </button>
           {problem && <p role="alert" className="text-clay">{notice?.text}</p>}
         </div>
       </div>
@@ -55,7 +59,7 @@ export function BouquetPanel({ draft, onDraft, onClose }: {
         </nav>
         {step === "Flowers" && <FlowerPicker slots={draft.slots} stock={stock} onChange={(slots) => change({ slots })} />}
         {step === "Arrange" && <FlowerArranger slots={draft.slots} onChange={(slots) => change({ slots })} />}
-        {step === "Wrap" && <WrapChooser wrap={draft.wrap} onChange={(wrap) => change({ wrap })} />}
+        {step === "Wrap" && <WrapChooser owned={farm.wardrobe} wrap={draft.wrap} onChange={(wrap) => change({ wrap })} />}
       </div>
     </Panel>
   );

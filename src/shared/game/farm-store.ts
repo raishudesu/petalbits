@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type Avatar, type Bouquet, DEFAULT_AVATAR, parseAvatar } from "../scene/scene";
+import { play, type Sound } from "../sound";
 import { openedBadLink, supabase } from "../supabase";
 import { buyerPrice } from "./bouquet-value";
 import type { Gift } from "./gifts";
@@ -21,6 +22,8 @@ export type Farm = {
   bouquets: OwnedBouquet[];
   /** Gifts that wait in the mailbox. */
   mail: Gift[];
+  /** Bought clothes and wraps, such as "hat:cap". */
+  wardrobe: string[];
   /** The newest gift links the player made. */
   links: Gift[];
 };
@@ -50,6 +53,7 @@ type State = {
   panel: OpenPanel | null;
   place: Place;
   mapHidden: boolean;
+  muted: boolean;
   /** Null while the player is a guest. */
   email: string | null;
   /** The seed that empty plots get. Null while the player holds the watering can. */
@@ -59,10 +63,15 @@ type State = {
 };
 
 const MAP_HIDDEN = "petalbits-map-hidden";
+const MUTED = "petalbits-muted";
+const stored = (key: string) => typeof localStorage !== "undefined" && localStorage.getItem(key) !== null;
 
-let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: typeof localStorage !== "undefined" && localStorage.getItem(MAP_HIDDEN) !== null, email: null, seed: null, notice: null };
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN), muted: stored(MUTED), email: null, seed: null, notice: null };
 /** Where the player stands, in tiles. Not in the state, because it changes on every frame. */
 export const playerPosition = { x: 0, y: 0 };
+
+/** The touch stick's direction, and what the Use button does here. The scene on screen reads and sets them. */
+export const controls = { x: 0, y: 0, use: () => {} };
 
 let clockOffset = 0;
 const listeners = new Set<() => void>();
@@ -85,13 +94,14 @@ function set(change: Partial<State>) {
 export const notify = (text: string) => set({ notice: { text, key: (state.notice?.key ?? 0) + 1 } });
 export const pickSeed = (seed: PlantId | null) => set({ seed });
 export const enterPlace = (place: Place) => set({ place });
-/** The choice stays on this device. */
-export function toggleMap() {
-  const mapHidden = !state.mapHidden;
-  if (mapHidden) localStorage.setItem(MAP_HIDDEN, "1");
-  else localStorage.removeItem(MAP_HIDDEN);
-  set({ mapHidden });
+/** These choices stay on this device. */
+function store(key: string, on: boolean) {
+  if (on) localStorage.setItem(key, "1");
+  else localStorage.removeItem(key);
+  return on;
 }
+export const toggleMap = () => set({ mapHidden: store(MAP_HIDDEN, !state.mapHidden) });
+export const toggleSound = () => set({ muted: store(MUTED, !state.muted) });
 export const openPanel = (panel: OpenPanel | null) => set({ panel });
 
 function receive(farm: Farm) {
@@ -159,6 +169,12 @@ function inOrder(task: () => Promise<boolean>): Promise<boolean> {
   return result;
 }
 
+const SOUND_OF: Record<string, Sound> = {
+  plant_seed: "plant", water_plot: "water", harvest_plot: "harvest", make_bouquet: "bouquet", open_gift: "bouquet", send_gift: "bouquet",
+  buy_seeds: "coin", buy_plot: "coin", buy_items: "coin", buy_bouquet: "coin", sell_stems: "coin", sell_bouquet: "coin",
+  collect_stall_coins: "coin",
+};
+
 async function change(name: string, args?: Record<string, unknown>): Promise<boolean> {
   const { data, error } = await supabase.rpc(name, args);
   if (error) {
@@ -167,7 +183,10 @@ async function change(name: string, args?: Record<string, unknown>): Promise<boo
     notify(error.message);
     return false;
   }
+  const level = levelForXp(state.farm!.xp);
   receive(data as Farm);
+  const sound = levelForXp(state.farm!.xp) > level ? "level" : SOUND_OF[name];
+  if (sound && !state.muted) play(sound);
   return true;
 }
 
@@ -181,6 +200,10 @@ export const sellStems = (plant: PlantId, quantity: number) => inOrder(() =>
   change("sell_stems", { plant_id: plant, quantity }));
 
 export const buyPlot = () => inOrder(() => change("buy_plot"));
+
+/** Buys clothes or wraps the player does not own yet. */
+export const buyItems = ({ missing, cost }: { missing: string[]; cost: number }) => inOrder(() =>
+  change("buy_items", { wanted: missing, expected_price: cost }));
 
 export const saveAvatar = (look: Avatar) => inOrder(() => change("save_avatar", { look }));
 

@@ -30,6 +30,21 @@ test("walk around the farm", async ({ page }, info) => {
   await page.mouse.down();
   await expect.poll(async () => (await position(page)).x).toBeGreaterThan(before.x + 20);
   await page.mouse.up();
+
+  // Touch screens also have a stick. Letting go stops the player.
+  const stick = page.getByTestId("stick");
+  if (info.project.name === "phone") {
+    const box = (await stick.boundingBox())!;
+    const from = await position(page);
+    await page.mouse.move(box.x + 48, box.y + 48);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 8, box.y + 48);
+    await expect.poll(async () => (await position(page)).x).toBeLessThan(from.x - 20);
+    await page.mouse.up();
+    const stopped = await position(page);
+    await page.waitForTimeout(300);
+    expect(Math.abs((await position(page)).x - stopped.x)).toBeLessThan(6);
+  } else await expect(stick).toBeHidden();
   expect(problems).toEqual([]);
 });
 
@@ -47,9 +62,12 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   await expect(page.getByTestId("coins")).toHaveText("16 coins");
   await page.getByRole("button", { name: "Plant Daisy, 5 seeds" }).click();
 
+  await expect(page.getByText(/^Walk to the brown field/)).toBeVisible();
   await walkToPlot(page);
-  await page.keyboard.press("e");
+  if (info.project.name === "phone") await page.getByRole("button", { name: "Use", exact: true }).click();
+  else await page.keyboard.press("e");
   await expect(page.getByRole("button", { name: "Plant Daisy, 4 seeds" })).toBeVisible();
+  await expect(page.getByText(/^Tap the plant again to water it/)).toBeVisible();
 
   // Tapping the plot above walks there and plants too.
   await tapMap(page, 19.5 * 16, 7.5 * 16);

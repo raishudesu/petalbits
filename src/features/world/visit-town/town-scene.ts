@@ -41,7 +41,7 @@ export class TownScene extends WalkScene {
     this.doors = [];
     const shop = TOWN.findTile("P");
     this.addDoor(shop, 80, 84, () => openPanel("shop"));
-    this.hint = this.label(0, 0, "E").setBackgroundColor("#1c1420").setColor("#ffffff").setPadding(3, 1).setDepth(10_000).setVisible(false);
+    this.hint = this.label(0, 0, matchMedia("(pointer: coarse)").matches ? "Use" : "E").setBackgroundColor("#1c1420").setColor("#ffffff").setPadding(3, 1).setDepth(10_000).setVisible(false);
 
     this.add.image((OWN_SPOT.x + 0.5) * TILE, (OWN_SPOT.y + 1) * TILE, "stall-gold").setOrigin(0.5, 1).setDepth((OWN_SPOT.y + 1) * TILE);
     this.ownLabel = this.label((OWN_SPOT.x + 0.5) * TILE, (OWN_SPOT.y + 1) * TILE - 47, "Your stall");

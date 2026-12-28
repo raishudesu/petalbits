@@ -16,7 +16,7 @@ Every use case has its own directory, `src/features/<feature>/<use-case>/`, hold
 - The server decides everything. The browser only calls the public functions in `supabase/migrations/`; it
   has no access to player tables. A new action is a new function that locks the player first and returns `farm_state()`.
 - `src/shared/game/farm-store.ts` calls those functions and holds the last answer for React and Phaser.
-- Game numbers live twice: `src/shared/game/catalog.ts` and the migration tables. `pnpm test:db` fails when they differ.
+- Game numbers live twice: `catalog.ts` and `wardrobe.ts` in `src/shared/game/`, and the migration tables. `pnpm test:db` fails when they differ.
 - Public names use the word lists in `src/shared/game/names.ts` and the `name_words` table. Players never write public text.
 - Lock two players in ID order, as `buy_bouquet` does, or they can wait for each other forever.
 - Change the database with a new migration, never by editing one that a hosted project already has.

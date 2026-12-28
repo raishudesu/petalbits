@@ -7,6 +7,7 @@ test("make a bouquet from harvested stems and sell it", async ({ page }, info) =
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
   sql(`insert into public.inventory (owner, plant, stems) values
        ('${await playerId(page)}', 'rose', 2), ('${await playerId(page)}', 'daisy', 1), ('${await playerId(page)}', 'fern', 1)`);
+  sql(`update public.profiles set coins = 140 where id = '${await playerId(page)}'`); // 120 for the pink paper.
   await page.reload();
   await page.getByRole("button", { name: "Bouquet" }).click();
   const make = page.getByRole("button", { name: "Make bouquet" });
@@ -30,7 +31,7 @@ test("make a bouquet from harvested stems and sell it", async ({ page }, info) =
   await page.getByRole("button", { name: "Wrap", exact: true }).click();
   await page.getByText("Pink paper").click();
   await expect(page.getByText("The flower buyer pays 414 coins")).toBeVisible(); // 1.5 × (130 + 130 + 5 + 11)
-  await make.click();
+  await page.getByRole("button", { name: "Buy wrap for 120 and make" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Bouquet made" })).toBeVisible();
   await expect(page.getByText("4 / 30 XP")).toBeVisible();
 
@@ -47,13 +48,18 @@ test("make a bouquet from harvested stems and sell it", async ({ page }, info) =
 test("a new look shows on the farm and stays", async ({ page }, info) => {
   const problems = await open(page);
   await page.getByRole("button", { name: "Look", exact: true }).click();
+  await page.getByText("Straw hat").click();
+  await expect(page.getByRole("button", { name: "Buy for 250 and save" })).toBeDisabled(); // 20 coins are not enough.
+  sql(`update public.profiles set coins = 250 where id = '${await playerId(page)}'`);
+  await page.reload();
+  await page.getByRole("button", { name: "Look", exact: true }).click();
   await page.getByText("Curly").click();
   await page.getByTitle("Espresso").click();
   await page.getByText("Straw hat").click();
   await page.getByText("Overalls").click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: info.outputPath("1-look.png") });
-  await page.getByRole("button", { name: "Save look" }).click();
+  await page.getByRole("button", { name: "Buy for 250 and save" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.reload();
   await expect(page.locator("canvas[data-player]")).toBeVisible();

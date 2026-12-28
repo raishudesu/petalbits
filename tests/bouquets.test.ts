@@ -11,12 +11,14 @@ test("the database agrees with the sprites about places, plants and wraps", asyn
   for (const [id, plant] of Object.entries(PLANTS)) {
     expect(spritesOf(plant.type).map((sprite) => sprite.id), id).toContain(id);
   }
-  const { act } = await florist();
+  const { act, id } = await florist();
+  sql(`insert into public.wardrobe select '${id}', id from public.items`);
   for (const wrap of spritesOf("wrap")) await act("make_bouquet", { paper: wrap.id, places: SMALL });
 });
 
 test("a bouquet uses stems, gives XP and sells for the price shown", async () => {
-  const { act, call } = await florist();
+  const { act, call, id: player } = await florist();
+  sql(`insert into public.wardrobe values ('${player}', 'wrap:pink-paper')`);
   let farm = await act("make_bouquet", { paper: "kraft", places: SMALL });
   expect(farm.xp).toBe(4 * BOUQUET_XP_PER_STEM);
   expect(farm.inventory).toMatchObject({ fern: { stems: 19 }, daisy: { stems: 18 }, waxflower: { stems: 19 }, rose: { stems: 20 } });

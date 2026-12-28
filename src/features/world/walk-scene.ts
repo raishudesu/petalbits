@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { enterPlace, getState, type Place, playerPosition, subscribe, toggleMap } from "@/shared/game/farm-store";
+import { controls, enterPlace, getState, type Place, playerPosition, subscribe, toggleMap } from "@/shared/game/farm-store";
 import type { Avatar } from "@/shared/scene/scene";
 import type { TileMap } from "./tile-map";
 import { drawWalker, WALKER } from "./walker";
@@ -106,8 +106,11 @@ export abstract class WalkScene extends Phaser.Scene {
       { up: "UP", down: "DOWN", left: "LEFT", right: "RIGHT", w: "W", a: "A", s: "S", d: "D" },
       false, // Menus need these keys for typing.
     ) as typeof this.keys;
+    controls.use = () => {
+      if (!menuOpen()) this.use();
+    };
     this.input.keyboard!.on("keydown-E", (event: KeyboardEvent) => {
-      if (!event.repeat && !menuOpen()) this.use();
+      if (!event.repeat) controls.use();
     });
     this.input.keyboard!.on("keydown-M", () => {
       if (!menuOpen()) toggleMap();
@@ -214,7 +217,7 @@ export abstract class WalkScene extends Phaser.Scene {
     if (menuOpen()) return new Phaser.Math.Vector2();
     const { up, down, left, right, w, a, s, d } = this.keys;
     const held = (...keys: Phaser.Input.Keyboard.Key[]) => Number(keys.some((key) => key.isDown));
-    const way = new Phaser.Math.Vector2(held(right, d) - held(left, a), held(down, s) - held(up, w));
+    const way = new Phaser.Math.Vector2(held(right, d) - held(left, a) + controls.x, held(down, s) - held(up, w) + controls.y);
     const pointer = this.input.activePointer;
     const reach = Math.max(4, (SPEED * this.game.loop.delta) / 1000); // One step, so slow devices do not overshoot.
     if (way.lengthSq() > 0 || (this.goal && this.time.now > this.goal.until)) this.goal = null;

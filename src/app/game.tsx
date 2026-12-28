@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AccountPanel } from "@/features/account/keep-farm/account-panel";
+import { TipCard } from "@/features/farm/follow-tips/tip-card";
 import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
 import { ProgressCard } from "@/features/farm/show-progress/progress-card";
 import { MailboxPanel } from "@/features/gifts/open-gift/mailbox-panel";
@@ -9,10 +10,11 @@ import { SendGiftPanel } from "@/features/gifts/send-gift/send-gift-panel";
 import { StallOwnerPanel } from "@/features/market/run-stall/stall-owner-panel";
 import { StallPanel } from "@/features/market/visit-stall/stall-panel";
 import { ShopPanel } from "@/features/shop/trade/shop-panel";
+import { TouchControls } from "@/features/world/touch-controls/touch-controls";
 import { MiniMap, type Region } from "@/features/world/view-map/mini-map";
 import { TOWN } from "@/features/world/visit-town/town-map";
 import { FARM } from "@/features/world/walk-farm/farm-map";
-import { openFarm, openPanel, useGame } from "@/shared/game/farm-store";
+import { openFarm, openPanel, toggleSound, useGame } from "@/shared/game/farm-store";
 import { DEFAULT_BOUQUET } from "@/shared/scene/scene";
 import { AvatarPanel } from "./avatar-panel";
 import { BouquetPanel } from "./bouquet-panel";
@@ -26,7 +28,7 @@ const REGIONS: Region[] = [
 let opened = false;
 
 export function Game() {
-  const { farm, failed, notice, panel, place } = useGame();
+  const { farm, failed, muted, notice, panel } = useGame();
   // Lives here, so closing the panel keeps an unfinished bouquet.
   const [draft, setDraft] = useState(DEFAULT_BOUQUET);
   const close = () => openPanel(null);
@@ -62,17 +64,15 @@ export function Game() {
             <button type="button" className="btn" onClick={() => openPanel("bouquet")}>Bouquet</button>
             <button type="button" className="btn" onClick={() => openPanel("avatar")}>Look</button>
             <button type="button" className="btn" onClick={() => openPanel("account")}>Account</button>
+            <button type="button" className="btn btn-quiet" onClick={toggleSound}>{muted ? "Sound on" : "Mute"}</button>
           </div>
         </div>
         <div className="grid justify-items-center gap-2">
+          <TouchControls />
           <p role="status">
             {notice && <span key={notice.key} className="notice">{notice.text}</span>}
           </p>
-          {farm.xp === 0 && place === "farm" && (
-            <p className="rounded-md bg-ink/80 px-3 py-2 text-center font-pixel text-sm text-white">
-              Walk with WASD, arrows, or by holding the screen. Tap a plot, or stand on it and press E, to plant, water and harvest.
-            </p>
-          )}
+          <TipCard />
           <SeedBar onShop={() => openPanel("shop")} />
         </div>
       </div>
