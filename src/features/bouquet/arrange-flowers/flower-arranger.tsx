@@ -47,8 +47,8 @@ export function FlowerArranger({ slots, onChange }: { slots: Bouquet["slots"]; o
         })}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn" onClick={() => { setSelected(null); onChange(shuffleBlooms(slots)); }}>Shuffle</button>
-        <button type="button" className="btn" disabled={selected === null || slots[selected] === null}
+        <button type="button" className="btn btn-quiet" onClick={() => { setSelected(null); onChange(shuffleBlooms(slots)); }}>Shuffle</button>
+        <button type="button" className="btn btn-quiet" disabled={selected === null || slots[selected] === null}
           onClick={() => { onChange(slots.with(selected!, null)); setSelected(null); }}>Remove flower</button>
       </div>
     </div>

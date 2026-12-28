@@ -12,7 +12,7 @@ export function AvatarEditor({ avatar, onChange }: { avatar: Avatar; onChange: (
   const set = (key: keyof Avatar) => (id: string) => onChange({ ...avatar, [key]: id || null });
   return (
     <div className="grid gap-6">
-      <button type="button" className="btn justify-self-start" onClick={() => onChange(randomAvatar())}>Surprise me</button>
+      <button type="button" className="btn btn-quiet justify-self-start" onClick={() => onChange(randomAvatar())}>Surprise me</button>
       <ChoiceGroup label="Skin" choices={swatches("skin")} value={avatar.skin} onChange={set("skin")} />
       <ChoiceGroup label="Hair" choices={spritesOf("hair")} value={avatar.hair} onChange={set("hair")} />
       <ChoiceGroup label="Hair color" choices={swatches("hair")} value={avatar.hairColor} onChange={set("hairColor")} />

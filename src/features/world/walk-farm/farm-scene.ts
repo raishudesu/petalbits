@@ -1,11 +1,14 @@
 import * as Phaser from "phaser";
 import { PLANTS } from "@/shared/game/catalog";
-import { getState, serverNow, tendPlot } from "@/shared/game/farm-store";
+import { getState, openPanel, serverNow, tendPlot } from "@/shared/game/farm-store";
 import { growthStage } from "@/shared/game/plot";
 import { joinMask } from "../tile-map";
 import { NATURE, SHEET_COLUMNS, TILE, WalkScene } from "../walk-scene";
 import { FARM, plotAt, plotTile } from "./farm-map";
 
+const mailboxTile = FARM.findTile("m");
+const MAILBOX = { x: (mailboxTile.x + 0.5) * TILE, y: (mailboxTile.y + 1) * TILE };
+const MAILBOX_REACH = 28;
 const SOIL_ROW = 3;
 const PLANT_ROWS = Object.keys(PLANTS); // Same order as plants.png.
 
@@ -15,6 +18,7 @@ export class FarmScene extends WalkScene {
   }>();
   private can: Phaser.GameObjects.Image | null = null;
   private marker!: Phaser.GameObjects.Rectangle;
+  private mailLabel!: Phaser.GameObjects.Text;
 
   constructor() {
     super("farm", FARM, {
@@ -42,6 +46,7 @@ export class FarmScene extends WalkScene {
     this.plots.clear(); // Left over from the last visit.
     this.can = null;
     this.marker = this.add.rectangle(0, 0, TILE, TILE).setOrigin(0).setStrokeStyle(1, 0xffffff).setDepth(0.5);
+    this.mailLabel = this.label(MAILBOX.x, MAILBOX.y - 24, "");
     this.refresh();
     this.time.addEvent({ delay: 500, loop: true, callback: this.refresh, callbackScope: this });
   }
@@ -49,9 +54,17 @@ export class FarmScene extends WalkScene {
   protected use() {
     const plot = this.plotUnderPlayer();
     if (plot) void tendPlot(plot);
+    else if (this.nearMailbox()) openPanel("mailbox");
   }
 
+  private nearMailbox = () =>
+    Phaser.Math.Distance.Between(MAILBOX.x, MAILBOX.y, this.player.x, this.player.y) < MAILBOX_REACH;
+
   protected tap(x: number, y: number) {
+    if (Math.abs(x - MAILBOX.x) < 12 && y < MAILBOX.y + 4 && y > MAILBOX.y - 36) {
+      openPanel("mailbox");
+      return true;
+    }
     const plot = plotAt(Math.floor(x / TILE), Math.floor(y / TILE));
     if (!plot || !this.plots.has(plot)) return false;
     const tile = plotTile(plot);
@@ -116,6 +129,8 @@ export class FarmScene extends WalkScene {
     super.update();
     // Walking off puts the can away, so watering a whole field never makes the player wait.
     if (this.player.body!.velocity.lengthSq() > 0) this.can?.destroy();
+    const gifts = getState().farm?.mail.length;
+    this.mailLabel.setText(gifts ? `${gifts} ${gifts === 1 ? "gift" : "gifts"}` : "Mailbox").setVisible(Boolean(gifts) || this.nearMailbox());
     const plot = this.plotUnderPlayer();
     this.marker.setVisible(plot !== null);
     if (plot) this.marker.setPosition(plotTile(plot).x * TILE, plotTile(plot).y * TILE);

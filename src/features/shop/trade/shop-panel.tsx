@@ -1,6 +1,6 @@
 import { levelForXp, type PlantId, PLANTS, PLOT_PRICES, STARTING_PLOTS } from "@/shared/game/catalog";
 import { buyerPrice } from "@/shared/game/bouquet-value";
-import { buyPlot, buySeeds, sellBouquet, sellStems, useGame } from "@/shared/game/farm-store";
+import { buyPlot, buySeeds, openPanel, sellBouquet, sellStems, useGame } from "@/shared/game/farm-store";
 import { formatWait } from "@/shared/game/plot";
 import { BouquetPicture } from "@/shared/scene/bouquet-picture";
 import { findSprite } from "@/shared/scene/manifest";
@@ -24,11 +24,16 @@ export function ShopPanel({ onClose }: { onClose: () => void }) {
           <h3 className="micro-label mb-2">Your bouquets</h3>
           <ul className="flex flex-wrap gap-2">
             {farm.bouquets.map((bouquet) => (
-              <li key={bouquet.id} className="card grid justify-items-center gap-2 p-2">
+              <li key={bouquet.id} className="card grid content-start justify-items-center gap-2 p-2">
                 <BouquetPicture bouquet={bouquet} avatar={avatar} />
-                {!bouquet.mine ? <span className="text-xs text-muted">To keep</span>
-                  : bouquet.price ? <span className="text-xs text-muted">On your stall</span>
-                  : <button type="button" className="btn px-2.5" onClick={() => sellBouquet(bouquet)}>Sell: {buyerPrice(bouquet.slots)}</button>}
+                {bouquet.price ? <span className="text-xs text-muted">On your stall</span> : (
+                  <>
+                    {bouquet.mine && (
+                      <button type="button" className="btn btn-earn px-2.5" onClick={() => sellBouquet(bouquet)}>Sell: {buyerPrice(bouquet.slots)}</button>
+                    )}
+                    <button type="button" className="btn btn-quiet px-2.5" onClick={() => openPanel({ gift: bouquet.id })}>Give</button>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -45,10 +50,10 @@ export function ShopPanel({ onClose }: { onClose: () => void }) {
               <li key={id} className="card flex items-center gap-3 p-2">
                 <SpriteImage sprite={findSprite(type, id)!} scale={1} />
                 <span className="mr-auto text-sm">{name} × {count}</span>
-                <button type="button" className="btn" aria-label={`Sell 1 ${name} for ${sellPrice} coins`} onClick={() => sellStems(id, 1)}>
+                <button type="button" className="btn btn-earn" aria-label={`Sell 1 ${name} for ${sellPrice} coins`} onClick={() => sellStems(id, 1)}>
                   Sell 1
                 </button>
-                <button type="button" className="btn" aria-label={`Sell all ${name}`} onClick={() => sellStems(id, Math.min(count, 999))}>
+                <button type="button" className="btn btn-earn" aria-label={`Sell all ${name}`} onClick={() => sellStems(id, Math.min(count, 999))}>
                   All: {sellPrice * Math.min(count, 999)}
                 </button>
               </li>
@@ -64,7 +69,7 @@ export function ShopPanel({ onClose }: { onClose: () => void }) {
             const locked = plant.level > level;
             const price = (n: number) => (plant.seedPrice ? `${n} for ${plant.seedPrice * n}` : `${n} free`);
             return (
-              <li key={id} className={`card flex items-center gap-3 p-2 ${locked ? "opacity-60" : ""}`}>
+              <li key={id} className={`card flex items-center gap-3 p-2 ${locked ? "border-dashed bg-transparent" : ""}`}>
                 <SeedIcon plant={id} />
                 <span className="mr-auto grid text-sm">
                   {plant.name}

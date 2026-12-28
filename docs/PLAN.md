@@ -25,7 +25,8 @@ Buy seeds, plant, water, harvest, make a bouquet, sell or gift it, level up, unl
 - **Town square:** seed shop, flower buyer and other players' stalls.
 - Watering cuts the remaining growth time by 25%, once per planting. Everybody has a watering can from the start.
   A growing plant gets water whatever the player holds. Holding the can only prevents planting by accident.
-- A map shows every place and where the player stands (button, or M). It is drawn from the maps the player walks on.
+- A small map stays on screen until the player hides it (button, or M). It is drawn from the maps the player walks on, and
+  the avatar's head moves on it like a pin.
 - No withering, no energy bar, no penalty for being away.
 
 ## Plants and levels
@@ -70,8 +71,11 @@ wraps, outfits and hats.
 
 ## Gifts
 
-- To a player name: the bouquet arrives in the mailbox with a reveal animation and a preset message.
-- To a link: an unguessable public page plays the same reveal, without an account.
+- The sender picks a background and one of 10 fixed greetings. The bouquet leaves the sender's collection.
+- To a player name: the gift waits in the mailbox on the farm, at most 50 at a time. Opening it plays the reveal, and the
+  bouquet joins the player's own. It can be given on, never sold.
+- To a link: an unguessable public page plays the same reveal, without an account. The bouquet stays on that page. The
+  mailbox lists the 20 newest links, so a lost one can be copied again.
 
 ## Technology
 
@@ -88,7 +92,7 @@ wraps, outfits and hats.
 3. **Bouquets:** port the bouquet and avatar editors, and connect them to the inventory and the small avatar. Every wrap and
    outfit is free until step 6 sets prices.
 4. **Stalls:** town square, listing, buying. Works on the local Supabase. Strangers can only trade once it is hosted.
-5. **Gifts:** mailbox, gift links, reveal.
+5. **Gifts:** mailbox, gift links, reveal. Links work for people outside once the game is hosted.
 6. **Polish:** phone controls, sound, tutorial, balancing.
 
 ## Not in the first version

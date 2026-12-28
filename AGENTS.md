@@ -25,6 +25,7 @@ Every use case has its own directory, `src/features/<feature>/<use-case>/`, hold
 
 - `world.py`, `plants.py` and `walkers.py` in `tools/sprites/` generate everything in `public/world/`. Never edit those PNGs by hand.
 - Menus use rem and shrink with the root font size. Pixel art in menus uses px sizes that are whole multiples of the picture.
+- Menu colors are the tokens in `src/app/globals.css`. Yellow `.btn` is the main action, `.btn-quiet` a side action, `.btn-earn` gets coins.
 - One image pixel is one art pixel. Tiles are 16x16. The camera zooms by whole numbers only.
 - The walking avatar is drawn from the layers in `public/world/walker/`, back to front: body, outfit, glasses, hair, hat. A new
   hair, outfit, hat or pair of glasses needs a large sprite and a walker layer with the same ID.

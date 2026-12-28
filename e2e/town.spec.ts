@@ -5,6 +5,7 @@ import { open, playerId, tapMap, walkTo, walkToTown } from "./open-farm";
 const OWN_STALL = { x: 8.5 * 16, y: 18 * 16 - 20 };
 
 test("sell a bouquet to another player in town", async ({ page, browser }, info) => {
+  test.setTimeout(90_000); // Three walks to town.
   const shot = (name: string, of = page) => of.screenshot({ path: info.outputPath(`${name}.png`) });
   const problems = await open(page);
   const seller = await playerId(page);
@@ -25,7 +26,7 @@ test("sell a bouquet to another player in town", async ({ page, browser }, info)
   const stall = page.getByRole("dialog");
   await stall.getByLabel("First word").selectOption("Velvet");
   await stall.getByLabel("Second word").selectOption("Teapot");
-  await stall.getByRole("button", { name: "Open my stall" }).click();
+  await stall.getByRole("button", { name: "Keep this name" }).click();
   await expect(stall.getByText("Ready to sell")).toBeVisible();
   const name = await stall.getByRole("heading", { level: 2 }).innerText();
   expect(name).toMatch(/^Velvet Teapot( \d+)?$/);
@@ -52,7 +53,8 @@ test("sell a bouquet to another player in town", async ({ page, browser }, info)
   await expect(other.getByText("Sold out for now.")).toBeVisible();
   await other.getByRole("button", { name: "Close" }).click();
   await other.getByRole("button", { name: "Shop", exact: true }).click();
-  await expect(other.getByText("To keep")).toBeVisible();
+  await expect(other.getByRole("button", { name: "Give" })).toBeVisible();
+  await expect(other.getByRole("button", { name: /^Sell: / })).toBeHidden();
 
   // The bouquet is gone, so the stall is closed.
   await other.getByRole("button", { name: "Close" }).click();
@@ -60,6 +62,8 @@ test("sell a bouquet to another player in town", async ({ page, browser }, info)
   await other.getByLabel("Visit a friend's stall by name").fill(name);
   await other.getByRole("button", { name: "Visit" }).click();
   await expect(other.getByRole("dialog").getByText(`${name} sells nothing right now`)).toBeVisible();
+
+  await other.close(); // A second running game slows the first one down.
 
   // The seller comes back later and collects.
   await page.reload();
@@ -73,21 +77,24 @@ test("sell a bouquet to another player in town", async ({ page, browser }, info)
 
 test("the shop in town opens with E, and the road leads back to the farm", async ({ page }, info) => {
   const problems = await open(page);
-  const map = page.getByRole("dialog", { name: "Map" });
-  await page.getByRole("button", { name: "Map" }).click();
+  // The map stays on screen, and the pin follows the player.
+  const map = page.getByRole("region", { name: "Map" });
+  const pin = async () => (await map.getByTestId("you").boundingBox())!.x - (await map.boundingBox())!.x;
   await expect(map.getByText("You are here: Your farm")).toBeVisible();
+  const home = await pin();
+  await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath("map-farm.png") });
-  await map.getByRole("button", { name: "Close" }).click();
   await walkToTown(page);
-  await page.keyboard.press("m");
   await expect(map.getByText("You are here: Town")).toBeVisible();
-  // The marker is inside the town, at its west end.
-  const town = (await map.getByRole("listitem").filter({ hasText: "Town" }).boundingBox())!;
-  const you = (await map.getByTestId("you").boundingBox())!;
-  expect((you.x - town.x) / town.width).toBeGreaterThan(-0.05);
-  expect((you.x - town.x) / town.width).toBeLessThan(0.2);
+  // From tile 9 of the farm to about tile 2 of the town, at 3 pixels a tile.
+  await expect.poll(async () => (await pin()) - home).toBeGreaterThan(90);
+  expect((await pin()) - home).toBeLessThan(125);
   await page.screenshot({ path: info.outputPath("map-town.png") });
-  await map.getByRole("button", { name: "Close" }).click();
+  await map.getByRole("button", { name: "Hide" }).click();
+  await expect(map).toBeHidden();
+  await page.keyboard.press("m");
+  await expect(map).toBeVisible();
+
   await walkTo(page, "x", 20.5 * 16);
   await walkTo(page, "y", 8.7 * 16);
   await page.keyboard.press("e");
@@ -96,7 +103,7 @@ test("the shop in town opens with E, and the road leads back to the farm", async
   await page.getByRole("button", { name: "Close" }).click();
   await walkTo(page, "y", 13 * 16);
   await page.keyboard.down("a");
-  await expect(page.locator("canvas")).toHaveAttribute("data-place", "farm", { timeout: 20_000 });
+  await expect(page.locator("canvas[data-player]")).toHaveAttribute("data-place", "farm", { timeout: 20_000 });
   await page.keyboard.up("a");
   // Plots work after coming back.
   await page.waitForTimeout(300);

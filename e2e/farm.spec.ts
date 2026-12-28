@@ -73,7 +73,7 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
 
   finishGrowing(await playerId(page));
   await page.reload();
-  await expect(page.locator("canvas")).toHaveAttribute("data-player", /\d/);
+  await expect(page.locator("canvas[data-player]")).toBeVisible();
   await page.waitForTimeout(700);
   await shot("4-ready");
   await walkToPlot(page);

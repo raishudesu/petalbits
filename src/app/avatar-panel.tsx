@@ -32,7 +32,7 @@ export function AvatarPanel({ onClose }: { onClose: () => void }) {
         <SceneCanvas scene={{ background: "blush", bouquet: SAMPLE, avatar }} className="w-[160px]" />
         <div className="grid gap-3 text-sm">
           <button type="button" className="btn" onClick={save}>Save look</button>
-          {problem && <p role="alert" className="text-rose">{notice?.text}</p>}
+          {problem && <p role="alert" className="text-clay">{notice?.text}</p>}
         </div>
       </div>
       <AvatarEditor avatar={avatar} onChange={setAvatar} />

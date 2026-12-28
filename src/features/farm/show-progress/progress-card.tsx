@@ -8,7 +8,7 @@ export function ProgressCard() {
   const from = LEVEL_XP[level - 1];
   const to = LEVEL_XP[level];
   return (
-    <section aria-label="Your progress" className="grid w-44 shrink-0 gap-1.5 rounded-lg border-2 border-ink bg-paper px-3 py-2 font-pixel text-sm">
+    <section aria-label="Your progress" className="panel grid w-44 shrink-0 gap-1.5 px-3 py-2 font-pixel text-sm">
       <p className="flex justify-between">
         <span>Level {level}</span>
         <span data-testid="coins">{farm.coins.toLocaleString("en")} coins</span>

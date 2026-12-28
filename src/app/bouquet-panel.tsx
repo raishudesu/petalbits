@@ -43,13 +43,13 @@ export function BouquetPanel({ draft, onDraft, onClose }: {
             ? `The flower buyer pays ${buyerPrice(draft.slots).toLocaleString("en")} coins for this one.`
             : "Pick at least 3 flowers or fillers. Greenery is extra."}</p>
           <button type="button" className="btn" disabled={busy || !hasEnoughBlooms(draft)} onClick={make}>Make bouquet</button>
-          {problem && <p role="alert" className="text-rose">{notice?.text}</p>}
+          {problem && <p role="alert" className="text-clay">{notice?.text}</p>}
         </div>
       </div>
       <div className="grid gap-5">
         <nav aria-label="Steps" className="flex flex-wrap gap-2">
           {STEPS.map((name) => (
-            <button key={name} type="button" className="btn aria-[current]:border-rose aria-[current]:bg-petal aria-[current]:text-rose"
+            <button key={name} type="button" className="btn btn-quiet"
               aria-current={step === name ? "step" : undefined} onClick={() => setStep(name)}>{name}</button>
           ))}
         </nav>

@@ -57,12 +57,6 @@ export class TownScene extends WalkScene {
     this.doors.push({ box: new Phaser.Geom.Rectangle(centerX - width / 2, bottom - height, width, height), front: { x: centerX, y: bottom }, open });
   }
 
-  private label(x: number, y: number, text: string) {
-    const font = getComputedStyle(document.documentElement).getPropertyValue("--font-geist-pixel") || "monospace";
-    return this.add.text(x, y, text, { fontFamily: font, fontSize: "8px", color: "#1c1420", backgroundColor: "#ffffff", padding: { x: 3, y: 1 } })
-      .setOrigin(0.5, 1).setResolution(6).setDepth(9_000);
-  }
-
   protected use() {
     this.nearestDoor()?.open();
   }

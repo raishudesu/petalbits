@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { enterPlace, getState, openPanel, type Place, playerPosition, subscribe } from "@/shared/game/farm-store";
+import { enterPlace, getState, type Place, playerPosition, subscribe, toggleMap } from "@/shared/game/farm-store";
 import type { Avatar } from "@/shared/scene/scene";
 import type { TileMap } from "./tile-map";
 import { drawWalker, WALKER } from "./walker";
@@ -110,7 +110,7 @@ export abstract class WalkScene extends Phaser.Scene {
       if (!event.repeat && !menuOpen()) this.use();
     });
     this.input.keyboard!.on("keydown-M", () => {
-      if (!menuOpen()) openPanel("map");
+      if (!menuOpen()) toggleMap();
     });
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       const { x, y } = this.pointerPosition(pointer);
@@ -168,6 +168,13 @@ export abstract class WalkScene extends Phaser.Scene {
     // Mostly plain grass, with the same tufts and flowers on every visit.
     const roll = ((x * 73856093) ^ (y * 19349663)) >>> 0;
     return [1, 2, 1, 2, 3, 4, 5][roll % 29] ?? 0;
+  }
+
+  /** Text in the world, such as the name on a stall. */
+  protected label(x: number, y: number, text: string) {
+    const font = getComputedStyle(document.documentElement).getPropertyValue("--font-geist-pixel") || "monospace";
+    return this.add.text(x, y, text, { fontFamily: font, fontSize: "8px", color: "#1c1420", backgroundColor: "#ffffff", padding: { x: 3, y: 1 } })
+      .setOrigin(0.5, 1).setResolution(6).setDepth(9_000);
   }
 
   protected block(centerX: number, bottom: number, width: number, height: number) {

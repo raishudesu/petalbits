@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { AccountPanel } from "@/features/account/keep-farm/account-panel";
 import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
 import { ProgressCard } from "@/features/farm/show-progress/progress-card";
+import { MailboxPanel } from "@/features/gifts/open-gift/mailbox-panel";
+import { SendGiftPanel } from "@/features/gifts/send-gift/send-gift-panel";
 import { StallOwnerPanel } from "@/features/market/run-stall/stall-owner-panel";
 import { StallPanel } from "@/features/market/visit-stall/stall-panel";
 import { ShopPanel } from "@/features/shop/trade/shop-panel";
-import { MapPanel, type Region } from "@/features/world/view-map/map-panel";
+import { MiniMap, type Region } from "@/features/world/view-map/mini-map";
 import { TOWN } from "@/features/world/visit-town/town-map";
 import { FARM } from "@/features/world/walk-farm/farm-map";
 import { openFarm, openPanel, useGame } from "@/shared/game/farm-store";
@@ -50,13 +52,16 @@ export function Game() {
       <World />
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 *:pointer-events-none [&_button]:pointer-events-auto [&_ul]:pointer-events-auto">
         <div className="flex items-start justify-between gap-2">
-          <ProgressCard />
+          <div className="grid gap-2">
+            <ProgressCard />
+            {/* Phones: on the left, beside the mailbox. Wider screens: over the trees, so the house stays visible. */}
+            <div className="sm:absolute sm:top-14 sm:right-3"><MiniMap regions={REGIONS} /></div>
+          </div>
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("map")}>Map</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("shop")}>Shop</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("bouquet")}>Bouquet</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("avatar")}>Look</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("account")}>Account</button>
+            <button type="button" className="btn" onClick={() => openPanel("shop")}>Shop</button>
+            <button type="button" className="btn" onClick={() => openPanel("bouquet")}>Bouquet</button>
+            <button type="button" className="btn" onClick={() => openPanel("avatar")}>Look</button>
+            <button type="button" className="btn" onClick={() => openPanel("account")}>Account</button>
           </div>
         </div>
         <div className="grid justify-items-center gap-2">
@@ -71,12 +76,14 @@ export function Game() {
           <SeedBar onShop={() => openPanel("shop")} />
         </div>
       </div>
-      {panel === "map" && <MapPanel regions={REGIONS} onClose={close} />}
       {panel === "shop" && <ShopPanel onClose={close} />}
       {panel === "bouquet" && <BouquetPanel draft={draft} onDraft={setDraft} onClose={close} />}
       {panel === "avatar" && <AvatarPanel onClose={close} />}
       {panel === "my-stall" && <StallOwnerPanel onClose={close} />}
-      {typeof panel === "object" && panel && <StallPanel name={panel.stall} onClose={close} />}
+      {panel === "mailbox" && <MailboxPanel onClose={close} />}
+      {typeof panel === "object" && panel && ("stall" in panel
+        ? <StallPanel name={panel.stall} onClose={close} />
+        : <SendGiftPanel bouquetId={panel.gift} onClose={close} />)}
       {panel === "account" && <AccountPanel onClose={close} />}
     </>
   );

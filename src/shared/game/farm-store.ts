@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { type Avatar, type Bouquet, DEFAULT_AVATAR, parseAvatar } from "../scene/scene";
 import { openedBadLink, supabase } from "../supabase";
 import { buyerPrice } from "./bouquet-value";
+import type { Gift } from "./gifts";
 import { levelForXp, type PlantId, PLANTS } from "./catalog";
 import { formatWait, nextTask, type Plot } from "./plot";
 
@@ -18,6 +19,10 @@ export type Farm = {
   /** Earnings that wait at the stall. */
   stallCoins: number;
   bouquets: OwnedBouquet[];
+  /** Gifts that wait in the mailbox. */
+  mail: Gift[];
+  /** The newest gift links the player made. */
+  links: Gift[];
 };
 
 /** Players can sell only the bouquets they made. */
@@ -31,8 +36,8 @@ export type OwnedBouquet = Pick<Bouquet, "wrap" | "slots"> & {
 /** Another player's stall. */
 export type Stall = { name: string; avatar: Avatar; bouquets: (Pick<Bouquet, "wrap" | "slots"> & { id: string; price: number })[] };
 
-/** The open menu. A stall is known by its owner's name. */
-export type OpenPanel = "map" | "shop" | "bouquet" | "avatar" | "account" | "my-stall" | { stall: string };
+/** The open menu. A stall is known by its owner's name, a gift by the ID of the bouquet to give. */
+export type OpenPanel = "shop" | "bouquet" | "avatar" | "account" | "my-stall" | "mailbox" | { stall: string } | { gift: string };
 
 export type Place = "farm" | "town";
 
@@ -44,6 +49,7 @@ type State = {
   town: Stall[] | null;
   panel: OpenPanel | null;
   place: Place;
+  mapHidden: boolean;
   /** Null while the player is a guest. */
   email: string | null;
   /** The seed that empty plots get. Null while the player holds the watering can. */
@@ -52,7 +58,9 @@ type State = {
   notice: { text: string; key: number } | null;
 };
 
-let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", email: null, seed: null, notice: null };
+const MAP_HIDDEN = "petalbits-map-hidden";
+
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: typeof localStorage !== "undefined" && localStorage.getItem(MAP_HIDDEN) !== null, email: null, seed: null, notice: null };
 /** Where the player stands, in tiles. Not in the state, because it changes on every frame. */
 export const playerPosition = { x: 0, y: 0 };
 
@@ -77,6 +85,13 @@ function set(change: Partial<State>) {
 export const notify = (text: string) => set({ notice: { text, key: (state.notice?.key ?? 0) + 1 } });
 export const pickSeed = (seed: PlantId | null) => set({ seed });
 export const enterPlace = (place: Place) => set({ place });
+/** The choice stays on this device. */
+export function toggleMap() {
+  const mapHidden = !state.mapHidden;
+  if (mapHidden) localStorage.setItem(MAP_HIDDEN, "1");
+  else localStorage.removeItem(MAP_HIDDEN);
+  set({ mapHidden });
+}
 export const openPanel = (panel: OpenPanel | null) => set({ panel });
 
 function receive(farm: Farm) {
@@ -88,6 +103,7 @@ function receive(farm: Farm) {
   const look = JSON.stringify(farm.avatar);
   const avatar = before && look === JSON.stringify(before.avatar) ? state.avatar : (parseAvatar(farm.avatar) ?? DEFAULT_AVATAR);
   set({ farm, seed, avatar });
+  if (before && farm.mail.length > before.mail.length) notify("A gift arrived in your mailbox!");
   const level = levelForXp(farm.xp);
   if (before && level > levelForXp(before.xp)) {
     const names = Object.values(PLANTS).filter((plant) => plant.level === level).map((plant) => plant.name.toLowerCase());
@@ -118,7 +134,12 @@ export async function openFarm() {
     if (!data) throw new Error("This account has no farm");
     set({ email: user?.email || null });
     receive(data as Farm);
-    if (state.farm!.stallCoins) notify(`Your stall in town earned ${state.farm!.stallCoins} coins. Go and collect them.`);
+    const { stallCoins, mail } = state.farm!;
+    const news = [
+      ...(mail.length ? ["A gift waits in your mailbox!"] : []),
+      ...(stallCoins ? [`Your stall in town earned ${stallCoins} coins. Go and collect them.`] : []),
+    ];
+    if (news.length) notify(news.join(" "));
     if (openedBadLink) notify("That link no longer works. Ask for a new one.");
   } catch (error) {
     console.error(error);
@@ -207,7 +228,7 @@ export const loadTown = (wanted?: string) => inOrder(async () => {
   const found = town.find(({ name }) => name.toLowerCase() === wanted.trim().toLowerCase());
   if (found) openPanel({ stall: found.name });
   else {
-    if (typeof state.panel === "object") openPanel(null); // The stall on screen just closed.
+    if (state.panel && typeof state.panel === "object" && "stall" in state.panel) openPanel(null); // The stall on screen just closed.
     notify(`${wanted.trim()} sells nothing right now`);
   }
   return found !== undefined;
@@ -223,6 +244,17 @@ export const buyBouquet = (id: string, price: number, stall: string) => inOrder(
   notify("Bought! Find it with your bouquets in the shop.");
   return true;
 });
+
+/** Gives a bouquet away. Without a name, it becomes a link that shows up in the mailbox. */
+export const sendGift = (id: string, background: string, greeting: string, to: string | null) => inOrder(async () => {
+  const sent = await change("send_gift", { bouquet_id: id, backdrop: background, message: greeting, recipient_name: to });
+  if (!sent) return false;
+  openPanel(to ? null : "mailbox");
+  if (to) notify(`Your gift is in the mailbox of ${to.trim()}`);
+  return true;
+});
+
+export const openGift = (id: string) => inOrder(() => change("open_gift", { gift_id: id }));
 
 /** Plants, waters or harvests, whichever the plot needs. */
 export const tendPlot = (number: number) => inOrder(async () => {

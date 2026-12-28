@@ -6,7 +6,7 @@ export async function open(page: Page) {
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   await page.goto("/");
-  await expect(page.locator("canvas")).toHaveAttribute("data-player", /\d/);
+  await expect(page.locator("canvas[data-player]")).toBeVisible();
   return problems;
 }
 
@@ -14,7 +14,7 @@ export const playerId = (page: Page): Promise<string> => page.evaluate(() =>
   JSON.parse(localStorage.getItem(Object.keys(localStorage).find((key) => key.endsWith("-auth-token"))!)!).user.id);
 
 export const position = async (page: Page) => {
-  const [x, y] = (await page.locator("canvas").getAttribute("data-player"))!.split(",").map(Number);
+  const [x, y] = (await page.locator("canvas[data-player]").getAttribute("data-player"))!.split(",").map(Number);
   return { x, y };
 };
 
@@ -44,6 +44,6 @@ export async function tapMap(page: Page, x: number, y: number) {
 export async function walkToTown(page: Page) {
   await walkTo(page, "y", 13 * 16);
   await page.keyboard.down("d");
-  await expect(page.locator("canvas")).toHaveAttribute("data-place", "town", { timeout: 20_000 });
+  await expect(page.locator("canvas[data-player]")).toHaveAttribute("data-place", "town", { timeout: 20_000 });
   await page.keyboard.up("d");
 }

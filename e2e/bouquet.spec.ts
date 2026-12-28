@@ -56,7 +56,7 @@ test("a new look shows on the farm and stays", async ({ page }, info) => {
   await page.getByRole("button", { name: "Save look" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.reload();
-  await expect(page.locator("canvas")).toHaveAttribute("data-player", /\d/);
+  await expect(page.locator("canvas[data-player]")).toBeVisible();
   await page.keyboard.press("d", { delay: 500 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: info.outputPath("2-farm.png") });

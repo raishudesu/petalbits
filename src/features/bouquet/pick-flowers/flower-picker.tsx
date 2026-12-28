@@ -29,7 +29,7 @@ export function FlowerPicker({ slots, stock, onChange }: {
         return (
           <section key={type}>
             <h3 className="micro-label mb-3">
-              {label} {full && <span className="text-rose">(full, remove one to add another)</span>}
+              {label} {full && <span className="text-clay">(full, remove one to add another)</span>}
             </h3>
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {sprites.map((sprite) => {
@@ -41,9 +41,9 @@ export function FlowerPicker({ slots, stock, onChange }: {
                     <span className="text-sm">{sprite.name}</span>
                     <span className="micro-label">{left} left</span>
                     <div className="flex items-center gap-2">
-                      <button type="button" className="btn btn-round" aria-label={`Remove ${sprite.name}`}
+                      <button type="button" className="btn btn-quiet btn-round" aria-label={`Remove ${sprite.name}`}
                         disabled={count === 0} onClick={() => onChange(removeSprite(slots, sprite))}>−</button>
-                      <span aria-live="polite" className={`min-w-5 text-center font-mono ${count > 0 ? "text-rose" : "text-muted"}`}>{count}</span>
+                      <span aria-live="polite" className={`min-w-5 text-center font-mono ${count > 0 ? "font-bold" : "text-muted"}`}>{count}</span>
                       <button type="button" className="btn btn-round" aria-label={`Add ${sprite.name}`}
                         disabled={full || left === 0} onClick={() => onChange(addSprite(slots, sprite))}>+</button>
                     </div>

@@ -34,7 +34,7 @@ function EmailForm({ label, button, send }: { label: string; button: string; sen
     <form onSubmit={submit} className="grid gap-2">
       <label className="grid gap-1 text-sm">
         {label}
-        <input name="email" type="email" required autoComplete="email" className="min-h-11 rounded-sm border border-strong px-3" />
+        <input name="email" type="email" required autoComplete="email" className="field" />
       </label>
       <button className="btn" disabled={busy}>{button}</button>
       <p role="status" className="text-sm">{message}</p>

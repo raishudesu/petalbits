@@ -5,12 +5,16 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-pixel: var(--font-geist-pixel), ui-monospace, monospace;
   --color-ink: #1c1420;
-  --color-paper: #ffffff;
-  --color-muted: #6b6b6b;
-  --color-line: #e9e9e9;
-  --color-strong: #d4d4d4;
-  --color-rose: #c42d5c;
-  --color-petal: #fdeef3;
+  --color-muted: #6b4526;
+  --color-paper: #fffaeb;
+  --color-cream: #ffedb8;
+  --color-sun: #ffcc33;
+  --color-honey: #d98a14;
+  --color-tan: #d9a866;
+  --color-wood: #8a4b1f;
+  --color-leaf: #88cc58;
+  --color-moss: #4c8a2c;
+  --color-clay: #a3341a;
   --radius-sm: 6px;
   --radius-lg: 12px;
 }
@@ -21,11 +25,18 @@ html {
 }
 
 body {
-  background: #88cc58;
+  background: var(--color-leaf);
   color: var(--color-ink);
 }
 
-/* Menu panels, from petalbit. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Menu panels. */
 @layer components {
   .pixelated {
     image-rendering: pixelated;
@@ -33,28 +44,86 @@ body {
   .micro-label {
     @apply font-mono text-[10px] leading-normal font-normal tracking-wider text-muted uppercase;
   }
-  .card {
-    @apply rounded-lg border border-line bg-paper;
+  .panel {
+    @apply rounded-lg border-2 border-ink bg-cream;
   }
+  .card {
+    @apply rounded-lg border-2 border-tan bg-paper;
+  }
+  .field {
+    @apply min-h-11 rounded-sm border-2 border-wood bg-paper px-3 placeholder:text-muted;
+  }
+
+  /* The yellow .btn is the main action. .btn-quiet is for everything beside it, .btn-earn for getting coins. */
   .btn {
-    @apply inline-flex min-h-9 cursor-pointer items-center justify-center rounded-sm border border-strong bg-paper px-3 py-1.5 font-mono text-xs tracking-wide uppercase transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-strong pointer-coarse:min-h-11;
+    --fill: var(--color-sun);
+    --hover: color-mix(in srgb, var(--fill), white 45%);
+    --edge: var(--color-honey);
+    @apply inline-flex min-h-9 cursor-pointer items-center justify-center rounded-sm border-2 border-ink px-3 pt-1 pb-2 font-mono text-xs font-medium tracking-wide text-ink uppercase pointer-coarse:min-h-11;
+    background: var(--fill);
+    box-shadow: inset 0 -4px var(--edge);
+  }
+  .btn-quiet {
+    --fill: var(--color-paper);
+    --hover: var(--color-cream);
+    --edge: var(--color-tan);
+  }
+  .btn-earn {
+    --fill: var(--color-leaf);
+    --edge: var(--color-moss);
   }
   .btn-round {
-    @apply size-11 p-0 text-base;
+    @apply size-11 p-0 pb-1 text-base;
   }
+  @media (hover: hover) {
+    .btn:hover {
+      background: var(--hover);
+      box-shadow: inset 0 -6px var(--edge);
+    }
+  }
+  .btn:active,
+  .btn[aria-current],
+  .btn[aria-pressed="true"] {
+    @apply pt-2 pb-1;
+    box-shadow: inset 0 4px var(--edge);
+  }
+  .btn[aria-current],
+  .btn[aria-pressed="true"] {
+    --fill: var(--color-sun);
+    --edge: var(--color-honey);
+    @apply underline decoration-2 underline-offset-4;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed border-dashed border-wood bg-transparent pt-1.5 pb-1.5 text-muted;
+    box-shadow: none;
+  }
+
   .chip {
-    @apply flex min-h-11 cursor-pointer items-center rounded-sm border border-strong bg-paper px-4 py-2 transition-colors hover:border-ink has-checked:border-rose has-checked:bg-petal has-checked:text-rose;
+    @apply flex min-h-11 cursor-pointer items-center rounded-sm border-2 border-wood bg-paper px-4 py-2 hover:bg-cream has-checked:border-ink has-checked:bg-sun;
+    box-shadow: inset 0 -4px var(--color-tan);
+  }
+  .chip:has(:checked) {
+    box-shadow: inset 0 4px var(--color-honey);
   }
   .swatch {
-    @apply size-11 cursor-pointer rounded-sm border border-ink/15 has-checked:ring-2 has-checked:ring-ink has-checked:ring-offset-2;
+    @apply size-11 cursor-pointer rounded-sm border-2 border-ink;
+  }
+  .swatch:hover {
+    box-shadow: 0 0 0 3px var(--color-tan);
+  }
+  .swatch:has(:checked) {
+    box-shadow: 0 0 0 3px var(--color-sun), 0 0 0 5px var(--color-ink);
   }
   .chip:has(:focus-visible),
   .swatch:has(:focus-visible) {
-    outline: 2px solid var(--color-rose);
-    outline-offset: 5px;
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .swatch:has(:focus-visible) {
+    outline-offset: 7px;
   }
   .spot {
-    @apply absolute cursor-pointer rounded-sm border border-dashed border-strong bg-center bg-no-repeat hover:border-ink aria-pressed:border-solid aria-pressed:border-rose aria-pressed:bg-petal;
+    @apply absolute cursor-pointer rounded-sm border-2 border-dashed border-wood bg-center bg-no-repeat hover:border-ink hover:bg-cream aria-pressed:border-solid aria-pressed:border-ink aria-pressed:bg-sun;
     background-size: contain;
     image-rendering: pixelated;
   }
@@ -64,25 +133,50 @@ body {
 @layer components {
   /* Stays below the panel's title, which is 60px high, while the choices scroll. */
   .panel-preview {
-    @apply sticky top-15 z-10 -mx-5 -mt-5 flex items-center justify-center gap-5 border-b border-line bg-paper px-5 py-3;
+    @apply sticky top-15 z-10 -mx-5 -mt-5 flex items-center justify-center gap-5 border-b-2 border-tan bg-cream px-5 py-3;
   }
   .panel-preview > :first-child {
     @apply shrink-0; /* An odd size would distort the pixels. */
   }
   .xp-bar {
-    @apply h-2.5 w-full appearance-none overflow-hidden rounded-sm border border-ink bg-petal;
+    @apply h-2.5 w-full appearance-none overflow-hidden rounded-sm border-2 border-ink bg-wood;
   }
   .xp-bar::-webkit-progress-bar {
     background: transparent;
   }
   .xp-bar::-webkit-progress-value {
-    background: var(--color-rose);
+    background: var(--color-sun);
   }
   .xp-bar::-moz-progress-bar {
-    background: var(--color-rose);
+    background: var(--color-sun);
+  }
+  .slider {
+    @apply h-2.5 w-full cursor-pointer appearance-none rounded-sm border-2 border-ink bg-wood;
+  }
+  /* A browser drops the whole rule when it does not know one of the selectors, so these stay apart. */
+  .slider::-webkit-slider-thumb {
+    @apply size-5 cursor-pointer appearance-none rounded-sm border-2 border-ink bg-sun;
+  }
+  .slider::-moz-range-thumb {
+    @apply box-border size-5 cursor-pointer rounded-sm border-2 border-ink bg-sun;
+  }
+  .petals {
+    @apply pointer-events-none fixed inset-0 z-20 overflow-hidden;
+  }
+  .petals span {
+    @apply absolute -top-4 size-3 opacity-0;
+    background: #ffb0cc;
+    border-radius: 80% 10% 80% 10%;
+    animation: petal-fall 5s linear 2;
+  }
+  .gift-pop {
+    animation: gift-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .gift-wobble {
+    animation: gift-wobble 2.4s ease-in-out infinite;
   }
   .notice {
-    @apply block rounded-md bg-ink px-3 py-2 text-center font-pixel text-sm text-white;
+    @apply block rounded-md border-2 border-sun bg-ink px-3 py-2 text-center font-pixel text-sm text-sun;
     animation: notice 4s forwards;
   }
 }
@@ -90,4 +184,25 @@ body {
 @keyframes notice {
   90% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
+}
+@keyframes petal-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 1; transform: translate(4rem, 105vh) rotate(540deg); }
+}
+@keyframes gift-pop {
+  from { opacity: 0; transform: translateY(3rem) scale(0.8); }
+}
+@keyframes gift-wobble {
+  0%, 70%, 100% { transform: rotate(0); }
+  78%, 90% { transform: rotate(-3deg); }
+  84% { transform: rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petals, .gift-pop, .gift-wobble {
+    animation: none;
+  }
+  .petals {
+    display: none;
+  }
 }

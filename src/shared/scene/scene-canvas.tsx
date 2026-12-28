@@ -33,7 +33,7 @@ export function SceneCanvas({ scene, className = "" }: { scene: Scene; className
         height={CANVAS.height}
         role="img"
         aria-label={describeScene(scene)}
-        className="pixelated block h-auto w-full rounded-lg ring-1 ring-line"
+        className="pixelated block h-auto w-full rounded-lg ring-2 ring-wood"
       />
       {failed && (
         <p role="alert" className="absolute inset-0 grid place-items-center p-4 text-center text-sm">
