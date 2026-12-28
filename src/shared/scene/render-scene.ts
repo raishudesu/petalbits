@@ -1,56 +1,8 @@
-import { CANVAS, findSprite, RAMPS, RECOLOR_KEYS, SLOTS, slotSprite, type Sprite, type SpriteType, spriteUrl } from "./manifest";
+import { CANVAS, findSprite, SLOTS, slotSprite, type Sprite, type SpriteType, spriteUrl } from "./manifest";
 import { BACKGROUNDS, isGreenerySlot, type Scene } from "./scene";
+import { loadImage, newCanvas, recolor } from "./sprite-pixels";
 
 type Layer = { sprite: Sprite; file: string; ramp?: string; x: number; y: number; flip: boolean };
-
-const images = new Map<string, Promise<HTMLImageElement>>();
-
-function loadImage(file: string) {
-  let image = images.get(file);
-  if (!image) {
-    image = new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error(`Could not load sprite ${file}`));
-      el.src = spriteUrl(file);
-    });
-    images.set(file, image);
-    image.catch(() => images.delete(file)); // Allow a retry.
-  }
-  return image;
-}
-
-const toRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-
-function newCanvas(width: number, height: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  return canvas;
-}
-
-const recolored = new Map<string, HTMLCanvasElement>();
-
-function recolor(image: HTMLImageElement, { sprite, file, ramp }: Layer) {
-  if (!sprite.recolor || !ramp) return image;
-  const cacheKey = `${file}:${ramp}`;
-  const cached = recolored.get(cacheKey);
-  if (cached) return cached;
-
-  const target = RAMPS[sprite.recolor].find((r) => r.id === ramp)!.colors.map(toRgb);
-  const swaps = new Map(RECOLOR_KEYS[sprite.recolor].map((key, i) => [toRgb(key).join(), target[i]]));
-  const canvas = newCanvas(sprite.width, sprite.height);
-  const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(image, 0, 0);
-  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const color = swaps.get(`${pixels.data[i]},${pixels.data[i + 1]},${pixels.data[i + 2]}`);
-    if (color) pixels.data.set(color, i);
-  }
-  ctx.putImageData(pixels, 0, 0);
-  recolored.set(cacheKey, canvas);
-  return canvas;
-}
 
 /** Back to front. Must match "Layer order" in docs/ASSET_SPEC.md. */
 function layersOf({ avatar, bouquet: { wrap, slots } }: Scene): Layer[] {
@@ -89,13 +41,14 @@ function layersOf({ avatar, bouquet: { wrap, slots } }: Scene): Layer[] {
 /** Draws a scene at 1x. */
 export async function renderScene(scene: Scene): Promise<HTMLCanvasElement> {
   const layers = layersOf(scene);
-  const loaded = await Promise.all(layers.map((layer) => loadImage(layer.file)));
+  const loaded = await Promise.all(layers.map((layer) => loadImage(spriteUrl(layer.file))));
   const canvas = newCanvas(CANVAS.width, CANVAS.height);
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = BACKGROUNDS.find((b) => b.id === scene.background)!.color;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   layers.forEach((layer, i) => {
-    const image = recolor(loaded[i], layer);
+    const { sprite: { recolor: group }, ramp } = layer;
+    const image = group && ramp ? recolor(loaded[i], group, ramp) : loaded[i];
     ctx.save();
     ctx.translate(layer.x + (layer.flip ? layer.sprite.width : 0), layer.y);
     if (layer.flip) ctx.scale(-1, 1);

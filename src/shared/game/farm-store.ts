@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { type Avatar, type Bouquet, DEFAULT_AVATAR, parseAvatar } from "../scene/scene";
 import { openedBadLink, supabase } from "../supabase";
+import { buyerPrice } from "./bouquet-value";
 import { levelForXp, type PlantId, PLANTS } from "./catalog";
 import { formatWait, nextTask, type Plot } from "./plot";
 
@@ -9,10 +11,17 @@ export type Farm = {
   xp: number;
   plots: Plot[];
   inventory: Partial<Record<PlantId, { seeds: number; stems: number }>>;
+  /** Null until the player picks a look. Use the checked avatar in the state below. */
+  avatar: unknown;
+  bouquets: OwnedBouquet[];
 };
+
+/** Players can sell only the bouquets they made. */
+export type OwnedBouquet = Pick<Bouquet, "wrap" | "slots"> & { id: string; mine: boolean };
 
 type State = {
   farm: Farm | null;
+  avatar: Avatar;
   failed: boolean;
   /** Null while the player is a guest. */
   email: string | null;
@@ -22,7 +31,7 @@ type State = {
   notice: { text: string; key: number } | null;
 };
 
-let state: State = { farm: null, failed: false, email: null, seed: null, notice: null };
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, email: null, seed: null, notice: null };
 let clockOffset = 0;
 const listeners = new Set<() => void>();
 
@@ -49,7 +58,9 @@ function receive(farm: Farm) {
   clockOffset = farm.now - Date.now();
   const owned = (Object.keys(PLANTS) as PlantId[]).filter((id) => farm.inventory[id]?.seeds);
   const seed = state.seed && owned.includes(state.seed) ? state.seed : (owned[0] ?? null);
-  set({ farm, seed });
+  const look = JSON.stringify(farm.avatar);
+  const avatar = before && look === JSON.stringify(before.avatar) ? state.avatar : (parseAvatar(farm.avatar) ?? DEFAULT_AVATAR);
+  set({ farm, seed, avatar });
   const level = levelForXp(farm.xp);
   if (before && level > levelForXp(before.xp)) {
     const names = Object.values(PLANTS).filter((plant) => plant.level === level).map((plant) => plant.name.toLowerCase());
@@ -89,10 +100,15 @@ export async function openFarm() {
 
 // One action at a time, so answers never arrive out of order.
 let queue: Promise<unknown> = Promise.resolve();
-const inOrder = (task: () => Promise<void>) => (queue = queue.then(task).catch((error) => {
-  console.error(error);
-  notify("Could not reach the farm. Try again.");
-}));
+function inOrder(task: () => Promise<boolean>): Promise<boolean> {
+  const result = queue.then(task).catch((error) => {
+    console.error(error);
+    notify("Could not reach the farm. Try again.");
+    return false;
+  });
+  queue = result;
+  return result;
+}
 
 async function change(name: string, args?: Record<string, unknown>): Promise<boolean> {
   const { data, error } = await supabase.rpc(name, args);
@@ -107,34 +123,48 @@ async function change(name: string, args?: Record<string, unknown>): Promise<boo
 }
 
 export const buySeeds = (plant: PlantId, quantity: number) => inOrder(async () => {
-  if (await change("buy_seeds", { plant_id: plant, quantity })) pickSeed(plant);
+  const bought = await change("buy_seeds", { plant_id: plant, quantity });
+  if (bought) pickSeed(plant);
+  return bought;
 });
 
-export const sellStems = (plant: PlantId, quantity: number) => inOrder(async () => {
-  await change("sell_stems", { plant_id: plant, quantity });
+export const sellStems = (plant: PlantId, quantity: number) => inOrder(() =>
+  change("sell_stems", { plant_id: plant, quantity }));
+
+export const buyPlot = () => inOrder(() => change("buy_plot"));
+
+export const saveAvatar = (look: Avatar) => inOrder(() => change("save_avatar", { look }));
+
+export const makeBouquet = ({ wrap, slots }: Bouquet) => inOrder(async () => {
+  const level = levelForXp(state.farm!.xp);
+  const made = await change("make_bouquet", { paper: wrap, places: slots });
+  // A new level has its own message.
+  if (made && levelForXp(state.farm!.xp) === level) notify("Bouquet made. Sell it in the shop.");
+  return made;
 });
 
-export const buyPlot = () => inOrder(async () => {
-  await change("buy_plot");
+export const sellBouquet = ({ id, slots }: OwnedBouquet) => inOrder(async () => {
+  const sold = await change("sell_bouquet", { bouquet_id: id });
+  if (sold) notify(`Sold for ${buyerPrice(slots)} coins`);
+  return sold;
 });
 
 /** Plants, waters or harvests, whichever the plot needs. */
 export const tendPlot = (number: number) => inOrder(async () => {
   const plot = state.farm?.plots.find((p) => p.number === number);
-  if (!plot) return;
+  if (!plot) return false;
   const now = serverNow();
   switch (nextTask(plot, now)) {
     case "plant":
-      if (state.seed) await change("plant_seed", { plot: number, plant_id: state.seed });
-      else notify("You have no seeds. Get some in the shop.");
-      break;
+      if (state.seed) return change("plant_seed", { plot: number, plant_id: state.seed });
+      notify("You have no seeds. Get some in the shop.");
+      return false;
     case "water":
-      await change("water_plot", { plot: number });
-      break;
+      return change("water_plot", { plot: number });
     case "harvest":
-      await change("harvest_plot", { plot: number });
-      break;
+      return change("harvest_plot", { plot: number });
     case "wait":
       notify(`${PLANTS[plot.plant!].name} is ready in ${formatWait(plot.readyAt! - now)}`);
+      return false;
   }
 });

@@ -211,104 +211,13 @@ def crate():
     return a
 
 
-# ---------- walker ----------
-HEAD = {
-    "down": """
-        ....oooooooo....
-        ..ooHHHHHHHHoo..
-        .oHhhhHHHHHHHHo.
-        .oHhhHHHHHHHHHo.
-        oHHHHHHHHHHHHHHo
-        oHHHHnHHHHnHHHHo
-        oHnnnnnnnnnnnnHo
-        oHnSSSSSSSSSSnHo
-        oHnSoSSSSSSoSnHo
-        oHnSoSSSSSSoSnHo
-        oHnppSSrrSSppnHo
-        oHnSSSSSSSSSSnHo
-        .oooooooooooooo.
-    """,
-    "up": """
-        ....oooooooo....
-        ..ooHHHHHHHHoo..
-        .oHhhhHHHHHHHHo.
-        .oHhhHHHHHHHHHo.
-        oHHHHHHHHHHHHHHo
-        oHHHHHHHHHHHHHHo
-        oHHHHHHHHHHHHHHo
-        oHHHHHHHHHHHHHno
-        oHHHHHHHHHHHHHno
-        oHHnHHHnHHHnHHno
-        oHHnHHHnHHHnHHno
-        onnnnnnnnnnnnnno
-        .oooooooooooooo.
-    """,
-    "side": """
-        ....oooooooo....
-        ..ooHHHHHHHHoo..
-        .oHHhhhHHHHHHHo.
-        .oHhhhHHHHHHHHo.
-        oHHHHHHHHHHHHHo.
-        oHHHHHHHHHHnHHo.
-        oHHHHHHHnnnnnno.
-        oHHHHHHnSSSSSSo.
-        oHHHHHHnSSSoSSo.
-        oHHHHHHnSSSoSSo.
-        oHHHHHHnSppSSro.
-        oHHHHHnnSSSSSSo.
-        .ooooooooooooo..
-    """,
-}
-FRONT = """
-    ...oVVSSSSVVo...
-    ..ovVVVVVVVVUo..
-    ..oSoVVVVVVoSo..
-    ..oSovVVVVUoSo..
-    ...oovVVVVUoo...
-    ...ovVVVVVVUo...
-    ..ovVVVVVVVVUo..
-    ..oooooooooooo..
-"""
-BODY = {
-    "down": FRONT,
-    "up": FRONT.replace("SSSS", "VVVV"),
-    "side": """
-        .....oVVVVo.....
-        ....ovVVVVUo....
-        ....ovVoSoUo....
-        ....ovVoSoUo....
-        ....ovVVoVUo....
-        ...ovVVVVVVUo...
-        ...ovVVVVVVUo...
-        ...oooooooooo...
-    """,
-}
-LEGS = ("....oWWooWWo.... ....oRRooRRo.... ....oooooooo....",
-        "....oRRooWWo.... ....ooooRRRo.... .......ooooo....",
-        "....oWWooRRo.... ....oRRRoooo.... ....ooooo.......")
-SIDE_STEP = "...oWWoooWWo.... ...oRRRooRRRo... ...ooooo.oooo..."
-SIDE_LEGS = (".....oWWWo...... .....oRRRRo..... .....oooooo.....", SIDE_STEP, SIDE_STEP)
-
-
-def walker():
-    """Rows: down, up, side (facing right). Columns: standing, left step, right step."""
-    sheet = Art(3 * 16, 3 * 24)
-    for r, side in enumerate(HEAD):
-        for f in range(3):
-            x, y = f * 16, r * 24
-            sheet.rows(x, y + 21, (SIDE_LEGS if side == "side" else LEGS)[f])
-            sheet.rows(x, y + 13, BODY[side])
-            sheet.rows(x, y + (f > 0), HEAD[side])  # the head bobs with each step
-    return sheet
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tiles().save(OUT / "tiles.png")
     for name, art in {
         "tree": tree("#64b848", "#4ca040", "#2c7038"),
         "cherry": tree("#ffe0ec", "#ffb0cc", "#e878a4"),
-        "bush": bush(), "house": house(), "mailbox": mailbox(), "crate": crate(), "walker": walker(),
+        "bush": bush(), "house": house(), "mailbox": mailbox(), "crate": crate(),
     }.items():
         art.im.save(OUT / f"{name}.png")
 

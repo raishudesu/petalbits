@@ -17,10 +17,14 @@ export function FlowerPicker({ slots, stock, onChange }: {
   stock: Record<string, number>;
   onChange: (slots: Bouquet["slots"]) => void;
 }) {
+  // Stems in the bouquet stay listed even when they were sold meanwhile, so they can be taken out.
+  const groups = GROUPS.map(({ type, label }) => ({
+    type, label, sprites: spritesOf(type).filter((sprite) => stock[sprite.id] || countSprite(slots, sprite)),
+  })).filter(({ sprites }) => sprites.length > 0);
+  if (groups.length === 0) return <p className="text-sm text-muted">You have no flowers yet. Harvest some on your farm first.</p>;
   return (
     <div className="grid gap-8">
-      {GROUPS.map(({ type, label }) => {
-        const sprites = spritesOf(type);
+      {groups.map(({ type, label, sprites }) => {
         const full = freeSlot(slots, sprites[0]) < 0;
         return (
           <section key={type}>

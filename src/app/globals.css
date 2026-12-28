@@ -57,6 +57,13 @@ body {
 
 /* Game overlay. */
 @layer components {
+  /* Stays below the panel's title, which is 60px high, while the choices scroll. */
+  .panel-preview {
+    @apply sticky top-15 z-10 -mx-5 -mt-5 flex items-center justify-center gap-5 border-b border-line bg-paper px-5 py-3;
+  }
+  .panel-preview > :first-child {
+    @apply shrink-0; /* An odd size would distort the pixels. */
+  }
   .xp-bar {
     @apply h-2.5 w-full appearance-none overflow-hidden rounded-sm border border-ink bg-petal;
   }

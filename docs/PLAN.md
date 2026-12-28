@@ -53,6 +53,7 @@ wraps, outfits and hats.
 
 - Pick, arrange and wrap, as in petalbit. Up to 10 blooms and 4 greenery, and at least 3 blooms.
 - Each stem uses one from the inventory.
+- A player keeps at most 24 bouquets.
 - A bouquet stores its flowers and wrap only. The avatar of whoever shows or gives it holds it.
 
 ## Selling
@@ -78,7 +79,8 @@ wraps, outfits and hats.
 
 1. **Walkable farm:** map, small avatar, first tiles.
 2. **Farming:** accounts, plots, seeds, inventory, NPC buyer, levels. The shop is a menu until the town exists.
-3. **Bouquets:** port the bouquet and avatar editors, and connect them to the inventory and the small avatar.
+3. **Bouquets:** port the bouquet and avatar editors, and connect them to the inventory and the small avatar. Every wrap and
+   outfit is free until step 6 sets prices.
 4. **Stalls:** town square, listing, buying. Needs a publicly hosted Supabase.
 5. **Gifts:** mailbox, gift links, reveal.
 6. **Polish:** phone controls, sound, tutorial, balancing.

@@ -1,35 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "vitest";
 import { LEVEL_XP, PLANTS, PLOT_PRICES, STARTING_COINS, STARTING_PLOTS, WATERING_CUT } from "@/shared/game/catalog";
-import type { Farm } from "@/shared/game/farm-store";
+import { newGuest } from "./guest";
 import { finishGrowing, sql } from "./local-db";
-
-process.loadEnvFile(".env.local");
-
-async function newGuest() {
-  const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false },
-  });
-  const { data, error } = await client.auth.signInAnonymously();
-  if (error) throw error;
-  const call = (name: string, args?: object) => client.rpc(name, args);
-  return {
-    client, call, id: data.user!.id,
-    /** Calls a function that must work. */
-    async act(name: string, args?: object) {
-      const { data: farm, error: problem } = await call(name, args);
-      if (problem) throw problem;
-      return farm as Farm;
-    },
-  };
-}
 
 test("the database and the browser use the same game numbers", async () => {
   const { client } = await newGuest();
   const plants = await client.from("plants").select().order("level");
   expect(Object.fromEntries(plants.data!.map((p) => [p.id, p]))).toEqual(Object.fromEntries(
     Object.entries(PLANTS).map(([id, p]) => [id, {
-      id, level: p.level, seed_price: p.seedPrice, sell_price: p.sellPrice, grow_minutes: p.growMinutes, harvest_xp: p.harvestXp,
+      id, type: p.type, level: p.level, seed_price: p.seedPrice, sell_price: p.sellPrice, grow_minutes: p.growMinutes, harvest_xp: p.harvestXp,
     }])));
   const levels = await client.from("levels").select().order("level");
   expect(levels.data!.map((l) => l.xp)).toEqual([...LEVEL_XP]);
@@ -97,7 +77,7 @@ test("cheating does not work", async () => {
   const other = await newGuest();
 
   // No direct access to player data, not even to read it.
-  for (const table of ["profiles", "plots", "inventory", "coin_ledger"]) {
+  for (const table of ["profiles", "plots", "inventory", "coin_ledger", "bouquets"]) {
     expect((await client.from(table).select()).error?.code, table).toBe("42501");
   }
   expect((await client.from("profiles").update({ coins: 9999 }).eq("id", id)).error?.code).toBe("42501");

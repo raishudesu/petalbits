@@ -7,12 +7,17 @@ import { ProgressCard } from "@/features/farm/show-progress/progress-card";
 import { ShopPanel } from "@/features/shop/trade/shop-panel";
 import { FarmGame } from "@/features/world/walk-farm/farm-game";
 import { openFarm, useGame } from "@/shared/game/farm-store";
+import { DEFAULT_BOUQUET } from "@/shared/scene/scene";
+import { AvatarPanel } from "./avatar-panel";
+import { BouquetPanel } from "./bouquet-panel";
 
 let opened = false;
 
 export function Game() {
   const { farm, failed, notice } = useGame();
-  const [panel, setPanel] = useState<"shop" | "account" | null>(null);
+  const [panel, setPanel] = useState<"shop" | "bouquet" | "avatar" | "account" | null>(null);
+  // Lives here, so closing the panel keeps an unfinished bouquet.
+  const [draft, setDraft] = useState(DEFAULT_BOUQUET);
   const close = () => setPanel(null);
 
   useEffect(() => {
@@ -37,8 +42,10 @@ export function Game() {
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 *:pointer-events-none [&_button]:pointer-events-auto [&_ul]:pointer-events-auto">
         <div className="flex items-start justify-between gap-2">
           <ProgressCard />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("shop")}>Shop</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("bouquet")}>Bouquet</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("avatar")}>Look</button>
             <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("account")}>Account</button>
           </div>
         </div>
@@ -55,6 +62,8 @@ export function Game() {
         </div>
       </div>
       {panel === "shop" && <ShopPanel onClose={close} />}
+      {panel === "bouquet" && <BouquetPanel draft={draft} onDraft={setDraft} onClose={close} />}
+      {panel === "avatar" && <AvatarPanel onClose={close} />}
       {panel === "account" && <AccountPanel onClose={close} />}
     </>
   );

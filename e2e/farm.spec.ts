@@ -1,20 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import { finishGrowing } from "../tests/local-db";
+import { open, playerId } from "./open-farm";
 
 const position = async (page: Page) => {
   const [x, y] = (await page.locator("canvas").getAttribute("data-player"))!.split(",").map(Number);
   return { x, y };
 };
-
-/** Fails the test on any browser error, and opens the farm as a new guest. */
-async function open(page: Page) {
-  const problems: string[] = [];
-  page.on("pageerror", (error) => problems.push(error.message));
-  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
-  await page.goto("/");
-  await expect(page.locator("canvas")).toHaveAttribute("data-player", /\d/);
-  return problems;
-}
 
 /** Walks along one axis to a point. Steps back when a slow frame overshoots it. */
 async function walkTo(page: Page, axis: "x" | "y", target: number) {
@@ -93,9 +84,7 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   await page.keyboard.press("e");
   await expect(status).toHaveText(/Daisy is ready in 2 min/);
 
-  const player = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem(Object.keys(localStorage).find((key) => key.endsWith("-auth-token"))!)!).user.id);
-  finishGrowing(player);
+  finishGrowing(await playerId(page));
   await page.reload();
   await expect(page.locator("canvas")).toHaveAttribute("data-player", /\d/);
   await page.waitForTimeout(700);

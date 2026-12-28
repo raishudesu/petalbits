@@ -1,7 +1,7 @@
 """Rebuild the avatar layers of the small walker in public/world/walker: python tools/sprites/walkers.py
 
 Pass a file path to also save a contact sheet there.
-Sheets match world.py's walker. Rows: down, up, side (facing right). Columns: standing, left step, right step.
+Rows: down, up, side (facing right). Columns: standing, left step, right step.
 Draw order, back to front: body, outfit, glasses, hair, hat.
 """
 import sys
@@ -55,8 +55,8 @@ SKULL = """
 """
 HEAD = {
     "down": SKULL + """
-        4212o222222o2324
-        4312o222222o2334
+        4212Wo2222Wo2324
+        4312oo2222oo2334
         .41pp22rr22pp34.
         ..422222222224..
         ...4444444444...
@@ -77,8 +77,8 @@ HEAD = {
         ..4122222222224.
         ..4122222222224.
         ..4122222222224.
-        ..412313222o224.
-        ..412232222o224.
+        ..41231322Wo224.
+        ..41223222oo224.
         ..4122222pp22r4.
         ...422222222224.
         ....4444444444..
@@ -508,18 +508,21 @@ HATS = {
             .oWo........oWo.
             .oWpo......opgo.
             .oWppo....oppgo.
+            .oooooo..oooooo.
         """,
         "up": """
             .oo..........oo.
             .oWo........oWo.
             .oWWo......oWgo.
             .oWWWo....oWWgo.
+            .oooooo..oooooo.
         """,
         "side": """
             .....oo.........
             ....oWWo........
             ....oWpWo.......
             ...oWpppWo......
+            ...ooooooo......
         """,
     },
     "crown": {"down": CROWN_HAT, "up": CROWN_HAT.replace("R", "Y"), "side": CROWN_HAT},
@@ -530,8 +533,8 @@ GLASSES = {
     "round": {
         "down": """
             ....ee....ee....
-            ...e.LeeeeL.e...
-            ...e.Le..eL.e...
+            ...e..eeee..e...
+            ...e..e..e..e...
             ....ee....ee....
         """,
         "side": """
@@ -544,8 +547,8 @@ GLASSES = {
     "square": {
         "down": """
             ...RRRR..RRRR...
-            ...R.LRDDRL.R...
-            ...R.LR..RL.R...
+            ...R..RDDR..R...
+            ...R..R..R..R...
             ...DDDD..DDDD...
         """,
         "side": """
@@ -571,16 +574,16 @@ GLASSES = {
     },
     "hearts": {
         "down": """
-            ...p..M..p..M...
-            ...lppMoolppM...
-            ...pppM..pppM...
-            ....MM....MM....
+            ..RR.RR..RR.RR..
+            ..RlRRDooRlRRD..
+            ...RRD....RRD...
+            ....D......D....
         """,
         "side": """
-            ..........p..M..
-            ........oolppM..
-            ..........pppM..
-            ...........MM...
+            ..........RR.RR.
+            ........ooRlRRD.
+            ...........RRD..
+            ............D...
         """,
     },
 }

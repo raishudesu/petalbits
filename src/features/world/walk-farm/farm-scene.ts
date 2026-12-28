@@ -2,7 +2,9 @@ import * as Phaser from "phaser";
 import { PLANTS } from "@/shared/game/catalog";
 import { getState, serverNow, subscribe, tendPlot } from "@/shared/game/farm-store";
 import { growthStage } from "@/shared/game/plot";
+import type { Avatar } from "@/shared/scene/scene";
 import { FARM, findTile, joinMask, joins, plotAt, plotTile, tileAt } from "./farm-map";
+import { drawWalker, WALKER } from "./walker";
 
 const TILE = 16;
 const WIDTH = FARM[0].length * TILE;
@@ -28,7 +30,7 @@ const OBJECTS: Record<string, { texture: string; width: number; height: number }
 const menuOpen = () => document.querySelector("dialog[open]") !== null;
 
 type Facing = "down" | "up" | "side";
-const FACINGS: Facing[] = ["down", "up", "side"]; // Rows of walker.png.
+const FACINGS: Facing[] = ["down", "up", "side"]; // Rows of the walker sheet.
 
 function groundTile(x: number, y: number) {
   const row = TERRAIN_ROW[tileAt(x, y)!];
@@ -43,6 +45,7 @@ export class FarmScene extends Phaser.Scene {
   private keys!: Record<"up" | "down" | "left" | "right" | "w" | "a" | "s" | "d", Phaser.Input.Keyboard.Key>;
   private facing: Facing = "down";
   private plots = new Map<number, { soil: Phaser.GameObjects.Image; plant: Phaser.GameObjects.Image; sparkle: Phaser.GameObjects.Image }>();
+  private worn: Avatar | null = null;
   private marker!: Phaser.GameObjects.Rectangle;
   /** A tapped plot: walk there, then tend it. */
   private goal: { plot: number; until: number } | null = null;
@@ -54,7 +57,6 @@ export class FarmScene extends Phaser.Scene {
   preload() {
     this.load.setPath("/world/");
     this.load.spritesheet("tiles", "tiles.png", { frameWidth: TILE });
-    this.load.spritesheet("walker", "walker.png", { frameWidth: 16, frameHeight: 24 });
     this.load.spritesheet("plants", "plants.png", { frameWidth: 16, frameHeight: 24 });
     for (const { texture } of Object.values(OBJECTS)) this.load.image(texture, `${texture}.png`);
   }
@@ -85,6 +87,12 @@ export class FarmScene extends Phaser.Scene {
       }
     }));
 
+    const { frameWidth, frameHeight, columns, rows } = WALKER;
+    const walker = this.textures.createCanvas("walker", frameWidth * columns, frameHeight * rows)!;
+    for (let i = 0; i < columns * rows; i++) {
+      walker.add(i, 0, (i % columns) * frameWidth, Math.floor(i / columns) * frameHeight, frameWidth, frameHeight);
+    }
+    void this.dressPlayer();
     FACINGS.forEach((facing, row) => this.anims.create({
       key: facing,
       frames: this.anims.generateFrameNumbers("walker", { frames: [1, 0, 2, 0].map((step) => row * 3 + step) }),
@@ -93,7 +101,7 @@ export class FarmScene extends Phaser.Scene {
     }));
 
     const start = findTile("S");
-    this.player = this.physics.add.sprite((start.x + 0.5) * TILE, (start.y + 1) * TILE, "walker").setOrigin(0.5, 1);
+    this.player = this.physics.add.sprite((start.x + 0.5) * TILE, (start.y + 1) * TILE, "walker", 0).setOrigin(0.5, 1);
     this.player.body!.setSize(10, 6).setOffset(3, 18);
     this.player.setCollideWorldBounds(true);
     this.physics.world.setBounds(0, 0, WIDTH, HEIGHT);
@@ -118,7 +126,10 @@ export class FarmScene extends Phaser.Scene {
     this.marker = this.add.rectangle(0, 0, TILE, TILE).setOrigin(0).setStrokeStyle(1, 0xffffff).setDepth(0.5);
     this.drawPlots();
     this.time.addEvent({ delay: 500, loop: true, callback: this.drawPlots, callbackScope: this });
-    const unsubscribe = subscribe(() => this.drawPlots());
+    const unsubscribe = subscribe(() => {
+      this.drawPlots();
+      void this.dressPlayer();
+    });
 
     this.cameras.main.setBounds(0, 0, WIDTH, HEIGHT).startFollow(this.player, true);
     this.scale.on("resize", this.fitCamera, this);
@@ -136,6 +147,19 @@ export class FarmScene extends Phaser.Scene {
   private fitCamera() {
     const { width, height } = this.scale;
     this.cameras.main.setZoom(Math.max(2, Math.round(width / 400), Math.ceil(width / WIDTH), Math.ceil(height / HEIGHT)));
+  }
+
+  /** Draws the avatar on the walking sprite when its look changed. */
+  private async dressPlayer() {
+    const { avatar } = getState();
+    if (avatar === this.worn) return;
+    this.worn = avatar;
+    const image = await drawWalker(avatar).catch((error) => console.error(error));
+    // The look may have changed again, or the game may have closed, while the pictures loaded.
+    if (!image) return void (this.worn = null);
+    if (avatar !== this.worn || !this.sys.isActive()) return;
+    const walker = this.textures.get("walker") as Phaser.Textures.CanvasTexture;
+    walker.clear().draw(0, 0, image);
   }
 
   /** Shows the player's plots as they are right now. */
