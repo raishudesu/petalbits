@@ -44,7 +44,7 @@ export abstract class WalkScene extends Phaser.Scene {
   protected player!: Phaser.Physics.Arcade.Sprite;
   private walls!: Phaser.Physics.Arcade.StaticGroup;
   private keys!: Record<"up" | "down" | "left" | "right" | "w" | "a" | "s" | "d", Phaser.Input.Keyboard.Key>;
-  private facing: Facing = "down";
+  protected facing: Facing = "down";
   private worn: Avatar | null = null;
   private pointerWalks = false;
   private goal: { x: number; y: number; arrive: () => void; until: number } | null = null;

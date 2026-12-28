@@ -57,16 +57,25 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   await page.waitForTimeout(700);
   await shot("2-planted");
 
-  // The same key waters, then tells the waiting time.
+  // The watering can never plants. It stays in the hand after watering.
+  const can = page.getByRole("button", { name: "Hold the watering can" });
+  await can.click();
   await page.keyboard.press("e");
-  await page.keyboard.press("e");
+  await page.waitForTimeout(400);
+  await shot("3-watering");
+  await tapMap(page, 18.5 * 16, 7.5 * 16);
+  await expect(status).toHaveText("Pick a seed to plant here.");
+  await expect(can).toHaveAttribute("aria-pressed", "true");
+
+  // Watering works once. Then the plant tells the waiting time.
+  await tapMap(page, 19.5 * 16, 7.5 * 16);
   await expect(status).toHaveText(/Daisy is ready in 2 min/);
 
   finishGrowing(await playerId(page));
   await page.reload();
   await expect(page.locator("canvas")).toHaveAttribute("data-player", /\d/);
   await page.waitForTimeout(700);
-  await shot("3-ready");
+  await shot("4-ready");
   await walkToPlot(page);
   await page.keyboard.press("e");
   await expect(page.getByText("2 / 30 XP")).toBeVisible();

@@ -46,7 +46,7 @@ type State = {
   place: Place;
   /** Null while the player is a guest. */
   email: string | null;
-  /** The seed that empty plots get. */
+  /** The seed that empty plots get. Null while the player holds the watering can. */
   seed: PlantId | null;
   /** The key changes every time, so the same text can show twice. */
   notice: { text: string; key: number } | null;
@@ -72,7 +72,7 @@ function set(change: Partial<State>) {
 }
 
 export const notify = (text: string) => set({ notice: { text, key: (state.notice?.key ?? 0) + 1 } });
-export const pickSeed = (seed: PlantId) => set({ seed });
+export const pickSeed = (seed: PlantId | null) => set({ seed });
 export const enterPlace = (place: Place) => set({ place });
 export const openPanel = (panel: OpenPanel | null) => set({ panel });
 
@@ -80,7 +80,8 @@ function receive(farm: Farm) {
   const before = state.farm;
   clockOffset = farm.now - Date.now();
   const owned = (Object.keys(PLANTS) as PlantId[]).filter((id) => farm.inventory[id]?.seeds);
-  const seed = state.seed && owned.includes(state.seed) ? state.seed : (owned[0] ?? null);
+  const holdsCan = before !== null && state.seed === null;
+  const seed = holdsCan || (state.seed && owned.includes(state.seed)) ? state.seed : (owned[0] ?? null);
   const look = JSON.stringify(farm.avatar);
   const avatar = before && look === JSON.stringify(before.avatar) ? state.avatar : (parseAvatar(farm.avatar) ?? DEFAULT_AVATAR);
   set({ farm, seed, avatar });
@@ -228,7 +229,9 @@ export const tendPlot = (number: number) => inOrder(async () => {
   switch (nextTask(plot, now)) {
     case "plant":
       if (state.seed) return change("plant_seed", { plot: number, plant_id: state.seed });
-      notify("You have no seeds. Get some in the shop.");
+      notify(Object.values(state.farm!.inventory).some(({ seeds }) => seeds)
+        ? "Pick a seed to plant here."
+        : "You have no seeds. Get some in the shop.");
       return false;
     case "water":
       return change("water_plot", { plot: number });

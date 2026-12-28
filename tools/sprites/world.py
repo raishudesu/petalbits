@@ -269,9 +269,32 @@ def crate():
     return a
 
 
+def watering_can():
+    """Two 16x16 frames: held level, and tilted to pour."""
+    level = Art(16, 16).rows(0, 0, """
+        .......oooo.....
+        ......oo..oo....
+        ooo...o....oooo.
+        oYlo.ooooooooooo
+        oYplooWlpppMo.oo
+        .ooplolppppMo.oo
+        ...oplppppMMoooo
+        ....oplpppMMooo.
+        .....olpppMMo...
+        .....olppMMMo...
+        .....oooooooo...
+    """)
+    sheet = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    sheet.paste(level.im, (0, 3))
+    for x in range(16):  # sliding the columns tilts it and keeps the pixels square
+        sheet.paste(level.im.crop((x, 0, x + 1, 11)), (16 + x, (15 - x) // 4))
+    return sheet
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tiles().save(OUT / "tiles.png")
+    watering_can().save(OUT / "watering-can.png")
     for name, art in {
         "tree": tree("#64b848", "#4ca040", "#2c7038"),
         "cherry": tree("#ffe0ec", "#ffb0cc", "#e878a4"),
