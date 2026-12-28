@@ -5,7 +5,7 @@ import { CANVAS } from "./manifest";
 import { renderScene } from "./render-scene";
 import { describeScene, type Scene } from "./scene";
 
-/** Size it with whole multiples of 160x200, such as w-40, or half, w-20, to keep pixels square. */
+/** Size it with whole multiples of 160x200, such as w-[160px], or half, w-[80px], to keep pixels square. */
 export function SceneCanvas({ scene, className = "" }: { scene: Scene; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);

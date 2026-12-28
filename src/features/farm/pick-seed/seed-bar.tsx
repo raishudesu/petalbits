@@ -24,7 +24,7 @@ export function SeedBar({ onShop }: { onShop: () => void }) {
     <div className="flex max-w-full items-center gap-2">
       <ul aria-label="Your tools and seeds" className="flex min-w-0 gap-1 overflow-x-auto rounded-lg border-2 border-ink bg-paper p-1.5">
         <Slot label="Hold the watering can" held={seed === null} onPick={() => pickSeed(null)}>
-          <span aria-hidden="true" className="pixelated block size-8 shrink-0"
+          <span aria-hidden="true" className="pixelated block size-[32px] shrink-0"
             style={{ backgroundImage: "url(/world/watering-can.png)", backgroundSize: "64px 32px" }} />
         </Slot>
         {owned.map((id) => (

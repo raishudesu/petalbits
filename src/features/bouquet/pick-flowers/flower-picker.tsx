@@ -37,7 +37,7 @@ export function FlowerPicker({ slots, stock, onChange }: {
                 const left = stemsLeft(stock, slots, sprite);
                 return (
                   <li key={sprite.id} className="card grid justify-items-center gap-2 p-3">
-                    <div className="grid h-24 place-items-center"><SpriteImage sprite={sprite} scale={3} /></div>
+                    <div className="grid h-20 place-items-center"><SpriteImage sprite={sprite} scale={2} /></div>
                     <span className="text-sm">{sprite.name}</span>
                     <span className="micro-label">{left} left</span>
                     <div className="flex items-center gap-2">

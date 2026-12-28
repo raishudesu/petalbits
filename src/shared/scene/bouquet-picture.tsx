@@ -11,5 +11,5 @@ export function BouquetPicture({ bouquet: { wrap, slots }, avatar }: { bouquet: 
     () => ({ background: "blush", avatar, bouquet: { version: 1 as const, wrap, slots: key.split(",").map((id) => id || null) } }),
     [avatar, wrap, key],
   );
-  return <SceneCanvas scene={scene} className="w-20" />;
+  return <SceneCanvas scene={scene} className="w-[80px]" />;
 }

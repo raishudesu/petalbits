@@ -7,11 +7,19 @@ import { ProgressCard } from "@/features/farm/show-progress/progress-card";
 import { StallOwnerPanel } from "@/features/market/run-stall/stall-owner-panel";
 import { StallPanel } from "@/features/market/visit-stall/stall-panel";
 import { ShopPanel } from "@/features/shop/trade/shop-panel";
+import { MapPanel, type Region } from "@/features/world/view-map/map-panel";
+import { TOWN } from "@/features/world/visit-town/town-map";
+import { FARM } from "@/features/world/walk-farm/farm-map";
 import { openFarm, openPanel, useGame } from "@/shared/game/farm-store";
 import { DEFAULT_BOUQUET } from "@/shared/scene/scene";
 import { AvatarPanel } from "./avatar-panel";
 import { BouquetPanel } from "./bouquet-panel";
 import { World } from "./world";
+
+const REGIONS: Region[] = [
+  { place: "farm", name: "Your farm", map: FARM, labels: [{ tile: "H", text: "Home" }] },
+  { place: "town", name: "Town", map: TOWN, labels: [{ tile: "P", text: "Shop" }, { tile: "O", text: "Your stall" }] },
+];
 
 let opened = false;
 
@@ -44,6 +52,7 @@ export function Game() {
         <div className="flex items-start justify-between gap-2">
           <ProgressCard />
           <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("map")}>Map</button>
             <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("shop")}>Shop</button>
             <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("bouquet")}>Bouquet</button>
             <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("avatar")}>Look</button>
@@ -62,6 +71,7 @@ export function Game() {
           <SeedBar onShop={() => openPanel("shop")} />
         </div>
       </div>
+      {panel === "map" && <MapPanel regions={REGIONS} onClose={close} />}
       {panel === "shop" && <ShopPanel onClose={close} />}
       {panel === "bouquet" && <BouquetPanel draft={draft} onDraft={setDraft} onClose={close} />}
       {panel === "avatar" && <AvatarPanel onClose={close} />}

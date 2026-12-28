@@ -37,7 +37,7 @@ export function BouquetPanel({ draft, onDraft, onClose }: {
   return (
     <Panel title="Make a bouquet" onClose={onClose}>
       <div className="panel-preview">
-        <SceneCanvas scene={{ background: "blush", bouquet: draft, avatar }} className="w-40" />
+        <SceneCanvas scene={{ background: "blush", bouquet: draft, avatar }} className="w-[160px]" />
         <div className="grid max-w-52 gap-3 text-sm">
           <p>{hasEnoughBlooms(draft)
             ? `The flower buyer pays ${buyerPrice(draft.slots).toLocaleString("en")} coins for this one.`

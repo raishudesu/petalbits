@@ -32,7 +32,7 @@ export type OwnedBouquet = Pick<Bouquet, "wrap" | "slots"> & {
 export type Stall = { name: string; avatar: Avatar; bouquets: (Pick<Bouquet, "wrap" | "slots"> & { id: string; price: number })[] };
 
 /** The open menu. A stall is known by its owner's name. */
-export type OpenPanel = "shop" | "bouquet" | "avatar" | "account" | "my-stall" | { stall: string };
+export type OpenPanel = "map" | "shop" | "bouquet" | "avatar" | "account" | "my-stall" | { stall: string };
 
 export type Place = "farm" | "town";
 
@@ -53,6 +53,9 @@ type State = {
 };
 
 let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", email: null, seed: null, notice: null };
+/** Where the player stands, in tiles. Not in the state, because it changes on every frame. */
+export const playerPosition = { x: 0, y: 0 };
+
 let clockOffset = 0;
 const listeners = new Set<() => void>();
 

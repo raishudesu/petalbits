@@ -71,9 +71,23 @@ test("sell a bouquet to another player in town", async ({ page, browser }, info)
   expect([...problems, ...otherProblems]).toEqual([]);
 });
 
-test("the shop in town opens with E, and the road leads back to the farm", async ({ page }) => {
+test("the shop in town opens with E, and the road leads back to the farm", async ({ page }, info) => {
   const problems = await open(page);
+  const map = page.getByRole("dialog", { name: "Map" });
+  await page.getByRole("button", { name: "Map" }).click();
+  await expect(map.getByText("You are here: Your farm")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("map-farm.png") });
+  await map.getByRole("button", { name: "Close" }).click();
   await walkToTown(page);
+  await page.keyboard.press("m");
+  await expect(map.getByText("You are here: Town")).toBeVisible();
+  // The marker is inside the town, at its west end.
+  const town = (await map.getByRole("listitem").filter({ hasText: "Town" }).boundingBox())!;
+  const you = (await map.getByTestId("you").boundingBox())!;
+  expect((you.x - town.x) / town.width).toBeGreaterThan(-0.05);
+  expect((you.x - town.x) / town.width).toBeLessThan(0.2);
+  await page.screenshot({ path: info.outputPath("map-town.png") });
+  await map.getByRole("button", { name: "Close" }).click();
   await walkTo(page, "x", 20.5 * 16);
   await walkTo(page, "y", 8.7 * 16);
   await page.keyboard.press("e");

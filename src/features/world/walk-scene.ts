@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { enterPlace, getState, type Place, subscribe } from "@/shared/game/farm-store";
+import { enterPlace, getState, openPanel, type Place, playerPosition, subscribe } from "@/shared/game/farm-store";
 import type { Avatar } from "@/shared/scene/scene";
 import type { TileMap } from "./tile-map";
 import { drawWalker, WALKER } from "./walker";
@@ -109,6 +109,9 @@ export abstract class WalkScene extends Phaser.Scene {
     this.input.keyboard!.on("keydown-E", (event: KeyboardEvent) => {
       if (!event.repeat && !menuOpen()) this.use();
     });
+    this.input.keyboard!.on("keydown-M", () => {
+      if (!menuOpen()) openPanel("map");
+    });
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       const { x, y } = this.pointerPosition(pointer);
       this.goal = null;
@@ -171,11 +174,11 @@ export abstract class WalkScene extends Phaser.Scene {
     this.walls.add(this.add.zone(centerX, bottom - height / 2, width, height));
   }
 
-  /** Whole-number zoom keeps pixels square. The map always fills the screen. */
+  /** Shows as much as possible. Whole-number zoom keeps pixels square, and the map always fills the screen. */
   private fitCamera() {
     const { width, height } = this.scale;
     this.cameras.main.setZoom(Math.max(
-      2, Math.round(width / 400), Math.ceil(width / (this.map.width * TILE)), Math.ceil(height / (this.map.height * TILE)),
+      2, Math.ceil(width / (this.map.width * TILE)), Math.ceil(height / (this.map.height * TILE)),
     ));
   }
 
@@ -240,6 +243,8 @@ export abstract class WalkScene extends Phaser.Scene {
       this.facing = Math.abs(way.x) >= Math.abs(way.y) ? "side" : way.y < 0 ? "up" : "down";
       this.player.setFlipX(this.facing === "side" && way.x < 0).anims.play(this.facing, true);
     }
+    playerPosition.x = this.player.x / TILE;
+    playerPosition.y = this.player.y / TILE;
     // Lets the browser tests see where the player stands.
     this.game.canvas.dataset.player = `${Math.round(this.player.x)},${Math.round(this.player.y)}`;
 

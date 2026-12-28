@@ -25,6 +25,7 @@ Buy seeds, plant, water, harvest, make a bouquet, sell or gift it, level up, unl
 - **Town square:** seed shop, flower buyer and other players' stalls.
 - Watering cuts the remaining growth time by 25%, once per planting. Everybody has a watering can from the start.
   A growing plant gets water whatever the player holds. Holding the can only prevents planting by accident.
+- A map shows every place and where the player stands (button, or M). It is drawn from the maps the player walks on.
 - No withering, no energy bar, no penalty for being away.
 
 ## Plants and levels

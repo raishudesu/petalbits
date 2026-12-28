@@ -15,6 +15,11 @@
   --radius-lg: 12px;
 }
 
+/* Every menu measured in rem gets smaller. Pixel art uses px sizes, because fractions distort it. */
+html {
+  font-size: 87.5%;
+}
+
 body {
   background: #88cc58;
   color: var(--color-ink);
@@ -26,13 +31,13 @@ body {
     image-rendering: pixelated;
   }
   .micro-label {
-    @apply font-mono text-[11px] leading-normal font-normal tracking-wider text-muted uppercase;
+    @apply font-mono text-[10px] leading-normal font-normal tracking-wider text-muted uppercase;
   }
   .card {
     @apply rounded-lg border border-line bg-paper;
   }
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm border border-strong bg-paper px-4 py-2 font-mono text-xs tracking-wide uppercase transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-strong;
+    @apply inline-flex min-h-9 cursor-pointer items-center justify-center rounded-sm border border-strong bg-paper px-3 py-1.5 font-mono text-xs tracking-wide uppercase transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-strong pointer-coarse:min-h-11;
   }
   .btn-round {
     @apply size-11 p-0 text-base;

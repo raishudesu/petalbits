@@ -34,7 +34,7 @@ export async function walkTo(page: Page, axis: "x" | "y", target: number) {
 export async function tapMap(page: Page, x: number, y: number) {
   const at = await position(page);
   const { width, height } = page.viewportSize()!;
-  const zoom = Math.max(2, Math.round(width / 400), Math.ceil(width / 640), Math.ceil(height / 448));
+  const zoom = Math.max(2, Math.ceil(width / 640), Math.ceil(height / 448));
   const left = Math.min(Math.max(at.x - width / zoom / 2, 0), 640 - width / zoom);
   const top = Math.min(Math.max(at.y - height / zoom / 2, 0), 448 - height / zoom);
   await page.mouse.click((x - left) * zoom, (y - top) * zoom);
