@@ -9,7 +9,7 @@ give them to people. It builds on the bouquet and avatar editors of `petalbit`, 
 - Growth runs on real time, also while the player is offline.
 - Bought and gifted bouquets can be displayed or gifted, never resold.
 - A gift can go to a player's mailbox, or to a link that people without an account can open.
-- Daisy seeds are free, so a player without coins can always start again.
+- 10 daisy seeds a day are free, so a player without coins can always start again. The day changes at 00:00 UTC.
 - Watering works once per planting.
 - Development uses a local Supabase of its own. A hosted project follows before stalls open.
 
@@ -25,6 +25,8 @@ Buy seeds, plant, water, harvest, make a bouquet, sell or gift it, level up, unl
 - **Town square:** seed shop, flower buyer and other players' stalls.
 - Watering cuts the remaining growth time by 25%, once per planting. Everybody has a watering can from the start.
   A growing plant gets water whatever the player holds. Holding the can only prevents planting by accident.
+- Everybody also has a shovel. It digs up a growing plant after a confirmation, and the seed is lost. A ready plant is
+  harvested instead.
 - A small map stays on screen until the player hides it (button, or M). It is drawn from the maps the player walks on, and
   the avatar's head moves on it like a pin. Phones show only the place the player is in.
 - Touch screens get a stick to walk and a Use button that does what E does. Tapping and holding the screen work too.

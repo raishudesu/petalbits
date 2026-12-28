@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BOUQUET_XP_PER_STEM,
+  FREE_SEEDS_A_DAY,
   LEVEL_XP,
   MAX_BLOOMS,
   MAX_GREENERY,
@@ -48,12 +49,13 @@ function simulate(visits: Visit[], coins = STARTING_COINS) {
   const plots: ({ id: PlantId; ripeAt: number } | null)[] = Array(STARTING_PLOTS).fill(null);
   const harvests: { id: PlantId; level: number }[] = [];
   const levelAt = [0];
+  const freeTaken: Record<number, number> = {}; // By day.
   let stems: PlantId[] = [];
   let xp = 0;
   let firstBouquetAt = Infinity;
   let plotsFullAt = Infinity;
 
-  function chooseSeed(now: number, end: number, nextVisit: number): PlantId {
+  function chooseSeed(now: number, end: number, nextVisit: number): PlantId | null {
     const held = [...stems, ...plots.flatMap((plot) => (plot ? [plot.id] : []))];
     const greenery = held.filter(isGreenery).length;
     const wantGreenery = greenery / MAX_GREENERY < (held.length - greenery) / MAX_BLOOMS;
@@ -61,8 +63,10 @@ function simulate(visits: Visit[], coins = STARTING_COINS) {
       (id) =>
         PLANTS[id].level <= levelForXp(xp) &&
         PLANTS[id].seedPrice <= coins &&
+        (PLANTS[id].seedPrice > 0 || (freeTaken[Math.floor(now / DAY)] ?? 0) < FREE_SEEDS_A_DAY) &&
         now + wateredSeconds(id) <= nextVisit,
     );
+    if (!options.length) return null;
     const matching = options.filter((id) => isGreenery(id) === wantGreenery);
     const usable = matching.length ? matching : options;
     const round = plots.length * PLOT_ROUND;
@@ -108,6 +112,15 @@ function simulate(visits: Visit[], coins = STARTING_COINS) {
         plots[ripe] = null;
       } else if (empty >= 0) {
         const id = chooseSeed(now, end, schedule(n + 1));
+        if (!id) {
+          // Nothing to plant until something ripens or the next visit.
+          now = Math.min(end, ...plots.flatMap((plot) => (plot ? [plot.ripeAt] : [])));
+          continue;
+        }
+        if (PLANTS[id].seedPrice === 0) {
+          const day = Math.floor(now / DAY);
+          freeTaken[day] = (freeTaken[day] ?? 0) + 1;
+        }
         // Planting and watering are two actions.
         now += 2 * ACTION;
         coins -= PLANTS[id].seedPrice;

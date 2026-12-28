@@ -21,7 +21,7 @@ export function nextTip(farm: Farm, now: number): string | null {
       ? "Walk to the brown field with WASD, arrows, or by holding the screen. Tap a plot, or stand on it and press E, to plant."
       : "Tap an empty plot to plant another seed.";
   }
-  if (growing.length === 0) return "Get seeds in the shop. Daisies are free.";
+  if (growing.length === 0) return `Get seeds in the shop. ${farm.freeSeedsLeft ? "Daisies are free." : "Free daisies come back tomorrow."}`;
   const next = growing.reduce((first, plot) => (plot.readyAt < first.readyAt ? plot : first));
   return `Your ${PLANTS[next.plant].name.toLowerCase()} is ready in ${formatWait(next.readyAt - now)}. Get more seeds, or look around.`;
 }

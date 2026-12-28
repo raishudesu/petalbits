@@ -19,6 +19,8 @@ export type Farm = {
   name: string | null;
   /** Earnings that wait at the stall. */
   stallCoins: number;
+  /** Seeds without a price the player can still take today. */
+  freeSeedsLeft: number;
   bouquets: OwnedBouquet[];
   /** Gifts that wait in the mailbox. */
   mail: Gift[];
@@ -40,7 +42,7 @@ export type OwnedBouquet = Pick<Bouquet, "wrap" | "slots"> & {
 export type Stall = { name: string; avatar: Avatar; bouquets: (Pick<Bouquet, "wrap" | "slots"> & { id: string; price: number })[] };
 
 /** The open menu. A stall is known by its owner's name, a gift by the ID of the bouquet to give. */
-export type OpenPanel = "shop" | "bouquet" | "avatar" | "account" | "my-stall" | "mailbox" | { stall: string } | { gift: string };
+export type OpenPanel = "shop" | "bouquet" | "avatar" | "account" | "my-stall" | "mailbox" | { stall: string } | { gift: string } | { removePlant: number };
 
 export type Place = "farm" | "town";
 
@@ -56,8 +58,8 @@ type State = {
   muted: boolean;
   /** Null while the player is a guest. */
   email: string | null;
-  /** The seed that empty plots get. Null while the player holds the watering can. */
-  seed: PlantId | null;
+  /** The seed that empty plots get, or a tool. */
+  held: PlantId | "can" | "shovel";
   /** The key changes every time, so the same text can show twice. */
   notice: { text: string; key: number } | null;
 };
@@ -66,7 +68,7 @@ const MAP_HIDDEN = "petalbits-map-hidden";
 const MUTED = "petalbits-muted";
 const stored = (key: string) => typeof localStorage !== "undefined" && localStorage.getItem(key) !== null;
 
-let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN), muted: stored(MUTED), email: null, seed: null, notice: null };
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN), muted: stored(MUTED), email: null, held: "can", notice: null };
 /** Where the player stands, in tiles. Not in the state, because it changes on every frame. */
 export const playerPosition = { x: 0, y: 0 };
 
@@ -92,7 +94,7 @@ function set(change: Partial<State>) {
 }
 
 export const notify = (text: string) => set({ notice: { text, key: (state.notice?.key ?? 0) + 1 } });
-export const pickSeed = (seed: PlantId | null) => set({ seed });
+export const hold = (held: State["held"]) => set({ held });
 export const enterPlace = (place: Place) => set({ place });
 /** These choices stay on this device. */
 function store(key: string, on: boolean) {
@@ -108,11 +110,13 @@ function receive(farm: Farm) {
   const before = state.farm;
   clockOffset = farm.now - Date.now();
   const owned = (Object.keys(PLANTS) as PlantId[]).filter((id) => farm.inventory[id]?.seeds);
-  const holdsCan = before !== null && state.seed === null;
-  const seed = holdsCan || (state.seed && owned.includes(state.seed)) ? state.seed : (owned[0] ?? null);
+  const holdsTool = state.held === "can" || state.held === "shovel";
+  // The first answer puts a seed in the hand, and so does using up the last seed of another kind.
+  const keeps = holdsTool ? before !== null : owned.includes(state.held as PlantId);
+  const held = keeps ? state.held : (owned[0] ?? "can");
   const look = JSON.stringify(farm.avatar);
   const avatar = before && look === JSON.stringify(before.avatar) ? state.avatar : (parseAvatar(farm.avatar) ?? DEFAULT_AVATAR);
-  set({ farm, seed, avatar });
+  set({ farm, held, avatar });
   if (before && farm.mail.length > before.mail.length) notify("A gift arrived in your mailbox!");
   const level = levelForXp(farm.xp);
   if (before && level > levelForXp(before.xp)) {
@@ -170,7 +174,7 @@ function inOrder(task: () => Promise<boolean>): Promise<boolean> {
 }
 
 const SOUND_OF: Record<string, Sound> = {
-  plant_seed: "plant", water_plot: "water", harvest_plot: "harvest", make_bouquet: "bouquet", open_gift: "bouquet", send_gift: "bouquet",
+  plant_seed: "plant", water_plot: "water", harvest_plot: "harvest", remove_plant: "plant", make_bouquet: "bouquet", open_gift: "bouquet", send_gift: "bouquet",
   buy_seeds: "coin", buy_plot: "coin", buy_items: "coin", buy_bouquet: "coin", sell_stems: "coin", sell_bouquet: "coin",
   collect_stall_coins: "coin",
 };
@@ -192,7 +196,7 @@ async function change(name: string, args?: Record<string, unknown>): Promise<boo
 
 export const buySeeds = (plant: PlantId, quantity: number) => inOrder(async () => {
   const bought = await change("buy_seeds", { plant_id: plant, quantity });
-  if (bought) pickSeed(plant);
+  if (bought) hold(plant);
   return bought;
 });
 
@@ -279,14 +283,21 @@ export const sendGift = (id: string, background: string, greeting: string, to: s
 
 export const openGift = (id: string) => inOrder(() => change("open_gift", { gift_id: id }));
 
-/** Plants, waters or harvests, whichever the plot needs. */
+export const removePlant = (plot: number) => inOrder(() => change("remove_plant", { plot }));
+
+/** Plants, waters or harvests, whichever the plot needs. With the shovel, asks before it removes a growing plant. */
 export const tendPlot = (number: number) => inOrder(async () => {
   const plot = state.farm?.plots.find((p) => p.number === number);
   if (!plot) return false;
   const now = serverNow();
-  switch (nextTask(plot, now)) {
+  const task = nextTask(plot, now);
+  if (state.held === "shovel" && (task === "water" || task === "wait")) {
+    openPanel({ removePlant: number });
+    return false;
+  }
+  switch (task) {
     case "plant":
-      if (state.seed) return change("plant_seed", { plot: number, plant_id: state.seed });
+      if (state.held !== "can" && state.held !== "shovel") return change("plant_seed", { plot: number, plant_id: state.held });
       notify(Object.values(state.farm!.inventory).some(({ seeds }) => seeds)
         ? "Pick a seed to plant here."
         : "You have no seeds. Get some in the shop.");

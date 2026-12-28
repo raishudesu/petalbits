@@ -73,11 +73,11 @@ export function ShopPanel({ onClose }: { onClose: () => void }) {
                 <SeedIcon plant={id} />
                 <span className="mr-auto grid text-sm">
                   {plant.name}
-                  <span className="text-xs text-muted">{formatWait(plant.growMinutes * 60_000)}, sells for {plant.sellPrice}</span>
+                  <span className="text-xs text-muted">{formatWait(plant.growMinutes * 60_000)}, sells for {plant.sellPrice}{plant.seedPrice === 0 && `, ${farm.freeSeedsLeft} left today`}</span>
                 </span>
                 {locked ? <span className="px-2 font-pixel text-sm">Level {plant.level}</span> : [1, 5].map((n) => (
                   <button key={n} type="button" className="btn px-2.5 whitespace-nowrap" aria-label={`Buy ${n} ${plant.name}`}
-                    disabled={farm.coins < plant.seedPrice * n} onClick={() => buySeeds(id, n)}>
+                    disabled={farm.coins < plant.seedPrice * n || (plant.seedPrice === 0 && farm.freeSeedsLeft < n)} onClick={() => buySeeds(id, n)}>
                     {price(n)}
                   </button>
                 ))}

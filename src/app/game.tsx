@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AccountPanel } from "@/features/account/keep-farm/account-panel";
 import { TipCard } from "@/features/farm/follow-tips/tip-card";
 import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
+import { RemovePlantPanel } from "@/features/farm/remove-plant/remove-plant-panel";
 import { ProgressCard } from "@/features/farm/show-progress/progress-card";
 import { MailboxPanel } from "@/features/gifts/open-gift/mailbox-panel";
 import { SendGiftPanel } from "@/features/gifts/send-gift/send-gift-panel";
@@ -18,6 +19,7 @@ import { openFarm, openPanel, toggleSound, useGame } from "@/shared/game/farm-st
 import { DEFAULT_BOUQUET } from "@/shared/scene/scene";
 import { AvatarPanel } from "./avatar-panel";
 import { BouquetPanel } from "./bouquet-panel";
+import { FarmLoader } from "./farm-loader";
 import { World } from "./world";
 
 const REGIONS: Region[] = [
@@ -47,7 +49,7 @@ export function Game() {
       </div>
     );
   }
-  if (!farm) return <p className="p-6">Walking to the farm...</p>;
+  if (!farm) return <FarmLoader />;
 
   return (
     <>
@@ -83,7 +85,9 @@ export function Game() {
       {panel === "mailbox" && <MailboxPanel onClose={close} />}
       {typeof panel === "object" && panel && ("stall" in panel
         ? <StallPanel name={panel.stall} onClose={close} />
-        : <SendGiftPanel bouquetId={panel.gift} onClose={close} />)}
+        : "gift" in panel
+          ? <SendGiftPanel bouquetId={panel.gift} onClose={close} />
+          : <RemovePlantPanel plot={panel.removePlant} onClose={close} />)}
       {panel === "account" && <AccountPanel onClose={close} />}
     </>
   );

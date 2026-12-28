@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "vitest";
-import { LEVEL_XP, PLANTS, PLOT_PRICES, STARTING_COINS, STARTING_PLOTS, WATERING_CUT } from "@/shared/game/catalog";
+import { FREE_SEEDS_A_DAY, LEVEL_XP, PLANTS, PLOT_PRICES, STARTING_COINS, STARTING_PLOTS, WATERING_CUT } from "@/shared/game/catalog";
 import { newGuest } from "./guest";
 import { finishGrowing, sql } from "./local-db";
 
@@ -108,4 +108,40 @@ test("cheating does not work", async () => {
 
   const visitor = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
   expect((await visitor.rpc("farm_state")).error?.code).toBe("42501");
+});
+
+test("free seeds have a daily limit", async () => {
+  const { act, call, id } = await newGuest();
+  const take = (quantity: number) => call("buy_seeds", { plant_id: "daisy", quantity });
+  expect((await act("farm_state")).freeSeedsLeft).toBe(FREE_SEEDS_A_DAY);
+  expect((await take(FREE_SEEDS_A_DAY + 1)).error?.message).toBe(`You have ${FREE_SEEDS_A_DAY} free seeds left today`);
+
+  // Requests at the same time cannot pass the limit together.
+  const tries = await Promise.all(Array.from({ length: FREE_SEEDS_A_DAY + 5 }, () => take(1)));
+  expect(tries.filter((t) => !t.error)).toHaveLength(FREE_SEEDS_A_DAY);
+  expect(await act("farm_state")).toMatchObject({ freeSeedsLeft: 0, inventory: { daisy: { seeds: FREE_SEEDS_A_DAY } } });
+  await act("buy_seeds", { plant_id: "fern", quantity: 1 }); // Paid seeds have no limit.
+
+  sql(`update public.profiles set free_seeds_on = current_date - 1 where id = '${id}'`);
+  expect((await act("buy_seeds", { plant_id: "daisy", quantity: 3 })).freeSeedsLeft).toBe(FREE_SEEDS_A_DAY - 3);
+});
+
+test("a growing plant can be removed, a ready one cannot", async () => {
+  const { act, call, id } = await newGuest();
+  const refused = async (plot: number) => (await call("remove_plant", { plot })).error?.message;
+  await act("buy_seeds", { plant_id: "daisy", quantity: 2 });
+  await act("plant_seed", { plot: 1, plant_id: "daisy" });
+  await act("plant_seed", { plot: 2, plant_id: "daisy" });
+  await act("water_plot", { plot: 1 });
+
+  const farm = await act("remove_plant", { plot: 1 });
+  expect(farm.plots[0]).toEqual({ number: 1, plant: null, plantedAt: null, readyAt: null, watered: false });
+  expect(farm.plots[1].plant).toBe("daisy");
+  expect(farm).toMatchObject({ xp: 0, inventory: { daisy: { seeds: 0, stems: 0 } } });
+  expect(await refused(1)).toBe("Nothing grows here");
+  expect(await refused(24)).toBe("Nothing grows here"); // Not bought yet.
+
+  finishGrowing(id);
+  expect(await refused(2)).toBe("This plant is ready. Harvest it instead");
+  expect((await act("harvest_plot", { plot: 2 })).inventory.daisy?.stems).toBe(1);
 });

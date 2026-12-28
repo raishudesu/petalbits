@@ -291,6 +291,27 @@ def watering_can():
     return sheet
 
 
+def shovel():
+    return Art(16, 16).rows(0, 0, """
+        ............ooo.
+        ...........oKKKo
+        ..........oKooKo
+        ...........oKKKo
+        ..........oKKoo.
+        .........oKjo...
+        ........oKjo....
+        ..oo...oKjo.....
+        .oWgooooKo......
+        oWggggogo.......
+        oWggggggo.......
+        oWgggggo........
+        oWgggggo........
+        oWggggo.........
+        oWgooo..........
+        .oo.............
+    """)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tiles().save(OUT / "tiles.png")
@@ -298,7 +319,7 @@ def main():
     for name, art in {
         "tree": tree("#64b848", "#4ca040", "#2c7038"),
         "cherry": tree("#ffe0ec", "#ffb0cc", "#e878a4"),
-        "bush": bush(), "house": house(), "mailbox": mailbox(), "crate": crate(),
+        "bush": bush(), "house": house(), "mailbox": mailbox(), "crate": crate(), "shovel": shovel(),
         "shop": house(("#a8d0ff", "#5088d8", "#28509c"), sign=True), "fountain": fountain(), "lamp": lamp(),
         "stall-rose": stall("W", "#e84860"), "stall-blue": stall("W", "#5088d8"), "stall-green": stall("W", "#4ca040"),
         "stall-gold": stall("W", "#f0b020"),

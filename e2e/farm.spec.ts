@@ -89,6 +89,20 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   await tapMap(page, 19.5 * 16, 7.5 * 16);
   await expect(status).toHaveText(/Daisy is ready in 2 min/);
 
+  // The shovel asks first. The plant on the plot above goes, the one below stays.
+  await page.getByRole("button", { name: "Hold the shovel to remove plants" }).click();
+  await tapMap(page, 19.5 * 16, 7.5 * 16);
+  const question = page.getByRole("dialog", { name: "Remove this daisy?" });
+  await expect(question).toBeVisible();
+  await shot("3-remove");
+  await question.getByRole("button", { name: "Keep it" }).click();
+  await expect(question).toBeHidden();
+  await tapMap(page, 19.5 * 16, 7.5 * 16);
+  await question.getByRole("button", { name: "Remove plant" }).click();
+  await expect(question).toBeHidden();
+  await tapMap(page, 19.5 * 16, 7.5 * 16);
+  await expect(status).toHaveText("Pick a seed to plant here.");
+
   finishGrowing(await playerId(page));
   await page.reload();
   await expect(page.locator("canvas[data-player]")).toBeVisible();

@@ -8,7 +8,7 @@ type Plant = {
   harvestXp: number;
 };
 
-/** Plants in unlock order. Daisy seeds are free, so a player with no coins can always start again. */
+/** Plants in unlock order. Some daisy seeds are free every day, so a player with no coins can always start again. */
 export const PLANTS = {
   daisy: { name: "Daisy", type: "flower", level: 1, seedPrice: 0, sellPrice: 5, growMinutes: 2, harvestXp: 2 },
   "babys-breath": { name: "Baby's breath", type: "filler", level: 1, seedPrice: 3, sellPrice: 10, growMinutes: 2.5, harvestXp: 2 },
@@ -40,6 +40,7 @@ export const BOUQUET_XP_PER_STEM = 1;
 export const FIRST_DAILY_STALL_SALE_XP = 50;
 
 export const STARTING_COINS = 20;
+export const FREE_SEEDS_A_DAY = 10;
 export const STARTING_PLOTS = 6;
 /** Price of each extra plot in buying order, from the 7th plot to the 24th. */
 export const PLOT_PRICES = [
