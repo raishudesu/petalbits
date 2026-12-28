@@ -13,16 +13,37 @@ export type Farm = {
   inventory: Partial<Record<PlantId, { seeds: number; stems: number }>>;
   /** Null until the player picks a look. Use the checked avatar in the state below. */
   avatar: unknown;
+  /** Null until the player opens a stall. */
+  name: string | null;
+  /** Earnings that wait at the stall. */
+  stallCoins: number;
   bouquets: OwnedBouquet[];
 };
 
 /** Players can sell only the bouquets they made. */
-export type OwnedBouquet = Pick<Bouquet, "wrap" | "slots"> & { id: string; mine: boolean };
+export type OwnedBouquet = Pick<Bouquet, "wrap" | "slots"> & {
+  id: string;
+  mine: boolean;
+  /** Null when it is not on the stall. */
+  price: number | null;
+};
+
+/** Another player's stall. */
+export type Stall = { name: string; avatar: Avatar; bouquets: (Pick<Bouquet, "wrap" | "slots"> & { id: string; price: number })[] };
+
+/** The open menu. A stall is known by its owner's name. */
+export type OpenPanel = "shop" | "bouquet" | "avatar" | "account" | "my-stall" | { stall: string };
+
+export type Place = "farm" | "town";
 
 type State = {
   farm: Farm | null;
   avatar: Avatar;
   failed: boolean;
+  /** Stalls in town. Null until the town answers. */
+  town: Stall[] | null;
+  panel: OpenPanel | null;
+  place: Place;
   /** Null while the player is a guest. */
   email: string | null;
   /** The seed that empty plots get. */
@@ -31,7 +52,7 @@ type State = {
   notice: { text: string; key: number } | null;
 };
 
-let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, email: null, seed: null, notice: null };
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", email: null, seed: null, notice: null };
 let clockOffset = 0;
 const listeners = new Set<() => void>();
 
@@ -52,6 +73,8 @@ function set(change: Partial<State>) {
 
 export const notify = (text: string) => set({ notice: { text, key: (state.notice?.key ?? 0) + 1 } });
 export const pickSeed = (seed: PlantId) => set({ seed });
+export const enterPlace = (place: Place) => set({ place });
+export const openPanel = (panel: OpenPanel | null) => set({ panel });
 
 function receive(farm: Farm) {
   const before = state.farm;
@@ -91,6 +114,7 @@ export async function openFarm() {
     if (!data) throw new Error("This account has no farm");
     set({ email: user?.email || null });
     receive(data as Farm);
+    if (state.farm!.stallCoins) notify(`Your stall in town earned ${state.farm!.stallCoins} coins. Go and collect them.`);
     if (openedBadLink) notify("That link no longer works. Ask for a new one.");
   } catch (error) {
     console.error(error);
@@ -139,7 +163,7 @@ export const makeBouquet = ({ wrap, slots }: Bouquet) => inOrder(async () => {
   const level = levelForXp(state.farm!.xp);
   const made = await change("make_bouquet", { paper: wrap, places: slots });
   // A new level has its own message.
-  if (made && levelForXp(state.farm!.xp) === level) notify("Bouquet made. Sell it in the shop.");
+  if (made && levelForXp(state.farm!.xp) === level) notify("Bouquet made. Sell it in the shop, or for more on your stall in town. The road east leads there.");
   return made;
 });
 
@@ -147,6 +171,53 @@ export const sellBouquet = ({ id, slots }: OwnedBouquet) => inOrder(async () => 
   const sold = await change("sell_bouquet", { bouquet_id: id });
   if (sold) notify(`Sold for ${buyerPrice(slots)} coins`);
   return sold;
+});
+
+export const chooseName = (first: string, second: string) => inOrder(() =>
+  change("choose_name", { first_choice: first, second_choice: second }));
+
+export const listBouquet = (id: string, price: number) => inOrder(() => change("list_bouquet", { bouquet_id: id, asking: price }));
+
+export const unlistBouquet = (id: string) => inOrder(() => change("unlist_bouquet", { bouquet_id: id }));
+
+export const collectStallCoins = () => inOrder(async () => {
+  const coins = state.farm!.coins;
+  const collected = await change("collect_stall_coins");
+  if (collected) notify(`Collected ${state.farm!.coins - coins} coins`);
+  return collected;
+});
+
+/** Looks up which stalls are open. With a name, also opens that player's stall if it sells something. */
+export const loadTown = (wanted?: string) => inOrder(async () => {
+  const [stalls, farm] = await Promise.all([supabase.rpc("town_stalls", { wanted: wanted ?? null }), supabase.rpc("farm_state")]);
+  if (stalls.error) throw stalls.error;
+  if (farm.error) throw farm.error;
+  const town = (stalls.data as (Omit<Stall, "avatar"> & { avatar: unknown })[])
+    .map((stall) => ({ ...stall, avatar: parseAvatar(stall.avatar) ?? DEFAULT_AVATAR }));
+  set({ town });
+  receive(farm.data as Farm); // Sales since the last look.
+  if (!wanted) {
+    if (town.length === 0) notify("No other stalls are open yet. Yours can be the first!");
+    return true;
+  }
+  const found = town.find(({ name }) => name.toLowerCase() === wanted.trim().toLowerCase());
+  if (found) openPanel({ stall: found.name });
+  else {
+    if (typeof state.panel === "object") openPanel(null); // The stall on screen just closed.
+    notify(`${wanted.trim()} sells nothing right now`);
+  }
+  return found !== undefined;
+});
+
+export const buyBouquet = (id: string, price: number, stall: string) => inOrder(async () => {
+  const bought = await change("buy_bouquet", { bouquet_id: id, expected_price: price });
+  if (!bought) {
+    void loadTown(stall); // It may be sold already or have a new price.
+    return false;
+  }
+  set({ town: state.town!.map((stall) => ({ ...stall, bouquets: stall.bouquets.filter((bouquet) => bouquet.id !== id) })) });
+  notify("Bought! Find it with your bouquets in the shop.");
+  return true;
 });
 
 /** Plants, waters or harvests, whichever the plot needs. */

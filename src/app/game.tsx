@@ -4,21 +4,22 @@ import { useEffect, useState } from "react";
 import { AccountPanel } from "@/features/account/keep-farm/account-panel";
 import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
 import { ProgressCard } from "@/features/farm/show-progress/progress-card";
+import { StallOwnerPanel } from "@/features/market/run-stall/stall-owner-panel";
+import { StallPanel } from "@/features/market/visit-stall/stall-panel";
 import { ShopPanel } from "@/features/shop/trade/shop-panel";
-import { FarmGame } from "@/features/world/walk-farm/farm-game";
-import { openFarm, useGame } from "@/shared/game/farm-store";
+import { openFarm, openPanel, useGame } from "@/shared/game/farm-store";
 import { DEFAULT_BOUQUET } from "@/shared/scene/scene";
 import { AvatarPanel } from "./avatar-panel";
 import { BouquetPanel } from "./bouquet-panel";
+import { World } from "./world";
 
 let opened = false;
 
 export function Game() {
-  const { farm, failed, notice } = useGame();
-  const [panel, setPanel] = useState<"shop" | "bouquet" | "avatar" | "account" | null>(null);
+  const { farm, failed, notice, panel, place } = useGame();
   // Lives here, so closing the panel keeps an unfinished bouquet.
   const [draft, setDraft] = useState(DEFAULT_BOUQUET);
-  const close = () => setPanel(null);
+  const close = () => openPanel(null);
 
   useEffect(() => {
     if (opened) return; // React runs effects twice in development. Two calls would make two guests.
@@ -38,32 +39,34 @@ export function Game() {
 
   return (
     <>
-      <FarmGame />
+      <World />
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 *:pointer-events-none [&_button]:pointer-events-auto [&_ul]:pointer-events-auto">
         <div className="flex items-start justify-between gap-2">
           <ProgressCard />
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("shop")}>Shop</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("bouquet")}>Bouquet</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("avatar")}>Look</button>
-            <button type="button" className="btn border-2 border-ink" onClick={() => setPanel("account")}>Account</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("shop")}>Shop</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("bouquet")}>Bouquet</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("avatar")}>Look</button>
+            <button type="button" className="btn border-2 border-ink" onClick={() => openPanel("account")}>Account</button>
           </div>
         </div>
         <div className="grid justify-items-center gap-2">
           <p role="status">
             {notice && <span key={notice.key} className="notice">{notice.text}</span>}
           </p>
-          {farm.xp === 0 && (
+          {farm.xp === 0 && place === "farm" && (
             <p className="rounded-md bg-ink/80 px-3 py-2 text-center font-pixel text-sm text-white">
               Walk with WASD, arrows, or by holding the screen. Tap a plot, or stand on it and press E, to plant, water and harvest.
             </p>
           )}
-          <SeedBar onShop={() => setPanel("shop")} />
+          <SeedBar onShop={() => openPanel("shop")} />
         </div>
       </div>
       {panel === "shop" && <ShopPanel onClose={close} />}
       {panel === "bouquet" && <BouquetPanel draft={draft} onDraft={setDraft} onClose={close} />}
       {panel === "avatar" && <AvatarPanel onClose={close} />}
+      {panel === "my-stall" && <StallOwnerPanel onClose={close} />}
+      {typeof panel === "object" && panel && <StallPanel name={panel.stall} onClose={close} />}
       {panel === "account" && <AccountPanel onClose={close} />}
     </>
   );

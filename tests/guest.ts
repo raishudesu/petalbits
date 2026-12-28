@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Farm } from "@/shared/game/farm-store";
+import { sql } from "./local-db";
 
 process.loadEnvFile(".env.local");
 
@@ -21,3 +22,14 @@ export async function newGuest() {
     },
   };
 }
+
+/** A guest with stems of every plant. */
+export async function florist(stems = 20) {
+  const guest = await newGuest();
+  sql(`insert into public.inventory (owner, plant, stems) select '${guest.id}', id, ${stems} from public.plants`);
+  return guest;
+}
+
+const none = null;
+/** Stems worth 52 coins. */
+export const SMALL = ["fern", none, none, none, "daisy", "daisy", "waxflower", none, none, none, none, none, none, none];

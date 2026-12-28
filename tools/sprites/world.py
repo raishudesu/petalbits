@@ -165,8 +165,9 @@ def bush():
         .rect(4, 10, 2, 2, "p").rect(12, 4, 2, 2, "p").rect(14, 11, 2, 2, "p")
 
 
-def house():
+def house(roof=("#ff8898", "#e84860", "D"), sign=False):
     a = Art(80, 84)
+    light, base, dark = roof
     cream, seam, shade = "#fff0d0", "#ecd4a4", "#d8b484"
     a.box(8, 40, 64, 43, cream)
     for y in range(47, 80, 6):
@@ -179,7 +180,7 @@ def house():
             edge = x in (left, 79 - left) or y in (8, 42)
             row = (y - 9) // 5
             seam_x = (x + row % 2 * 4) % 8 == 0
-            c = "D" if (y - 9) % 5 == 4 or seam_x else "#ff8898" if (y - 9) % 5 == 0 else "#e84860"
+            c = dark if (y - 9) % 5 == 4 or seam_x else light if (y - 9) % 5 == 0 else base
             a.dot(x, y, "o" if edge else c)
     a.box(56, 0, 11, 16, "#c08868").rect(57, 1, 9, 3, "#e8b090").rect(57, 8, 9, 1, "B").rect(61, 4, 1, 4, "B")
     # door
@@ -193,7 +194,64 @@ def house():
         a.box(x - 1, 67, 16, 6, "j").rect(x, 68, 14, 1, "K")
         for i, c in enumerate("RYpWR"):
             a.rect(x + i * 3, 65, 2, 2, c).rect(x + i * 3, 67, 2, 1, "4")
+    if sign:  # a flower on a board above the door
+        a.box(28, 26, 24, 22, "k").rect(29, 45, 22, 2, "K")
+        a.rows(34, 30, """
+            ....oooo....
+            .ooopppoooo.
+            opppplppppMo
+            opplpYYpppMo
+            oppppYYpppMo
+            .opppMMpMMo.
+            ..ooopMMoo..
+            ....o43o....
+            ..oo3433oo..
+            .o33343334o.
+            ..ooo43ooo..
+            ....o43o....
+            ....oooo....
+        """)
     return a
+
+
+def stall(light, dark):
+    """A stand with a striped awning. The gap between awning and counter shows whoever stands behind it."""
+    a = Art(44, 46)
+    a.rect(3, 12, 3, 33, "o").rect(4, 12, 1, 32, "K").rect(38, 12, 3, 33, "o").rect(39, 12, 1, 32, "j")
+    for x in range(44):  # awning with a scalloped edge
+        stripe = light if x // 6 % 2 else dark
+        bottom = 13 if x % 6 in (0, 5) else 14
+        a.rect(x, 1, 1, bottom, "o").rect(x, 2, 1, bottom - 2, stripe)
+        a.dot(x, 1, "o")
+    a.rect(0, 1, 1, 13, "o").rect(43, 1, 1, 13, "o").rect(1, 9, 42, 1, "o")
+    a.box(1, 31, 42, 15, "K").rect(2, 32, 40, 3, "k").rect(2, 35, 40, 1, "o").rect(2, 40, 40, 1, "j")
+    for x, c in ((5, "p"), (11, "W"), (31, "Y"), (37, "R")):  # flower pots at the ends of the counter
+        a.rect(x - 2, 26, 5, 4, "o").rect(x - 1, 26, 3, 3, c).rect(x - 1, 30, 3, 3, "j")
+        a.dot(x, 27, "Y" if c != "Y" else "A")
+    return a
+
+
+def fountain():
+    a = Art(48, 40)
+    def oval(cx, cy, rx, ry, c):
+        for y in range(a.h):
+            for x in range(a.w):
+                if ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 < 1:
+                    a.dot(x, y, c)
+    oval(24, 27, 24, 13, "o"); oval(24, 26, 23, 12, "#c8c8dc"); oval(24, 25, 20, 9.5, "o"); oval(24, 25.5, 19, 8.5, "#74bcf0")
+    a.rect(10, 27, 5, 1, "#c8ecff").rect(32, 24, 5, 1, "#c8ecff").rect(28, 31, 5, 1, "#c8ecff")
+    a.box(21, 11, 6, 17, "#c8c8dc").rect(25, 12, 1, 15, "g")
+    oval(24, 11, 11, 4.5, "o"); oval(24, 10.5, 10, 3.5, "#74bcf0")
+    a.rect(23, 1, 2, 9, "#c8ecff").rect(20, 3, 2, 5, "#c8ecff").rect(26, 3, 2, 5, "#c8ecff")
+    for x in (14, 33):
+        a.rect(x, 12, 1, 9, "#c8ecff")
+    return a
+
+
+def lamp():
+    a = Art(10, 34)
+    a.rect(4, 11, 3, 22, "o").rect(5, 11, 1, 21, "g").rect(2, 31, 7, 3, "o")
+    return a.box(1, 2, 9, 10, "Y").rect(2, 3, 3, 4, "W").rect(3, 0, 5, 3, "o")
 
 
 def mailbox():
@@ -218,6 +276,9 @@ def main():
         "tree": tree("#64b848", "#4ca040", "#2c7038"),
         "cherry": tree("#ffe0ec", "#ffb0cc", "#e878a4"),
         "bush": bush(), "house": house(), "mailbox": mailbox(), "crate": crate(),
+        "shop": house(("#a8d0ff", "#5088d8", "#28509c"), sign=True), "fountain": fountain(), "lamp": lamp(),
+        "stall-rose": stall("W", "#e84860"), "stall-blue": stall("W", "#5088d8"), "stall-green": stall("W", "#4ca040"),
+        "stall-gold": stall("W", "#f0b020"),
     }.items():
         art.im.save(OUT / f"{name}.png")
 

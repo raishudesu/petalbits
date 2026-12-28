@@ -1,20 +1,20 @@
 import { expect, test } from "vitest";
-import { FARM, findTile, joins, plotAt, plotTile, tileAt } from "./farm-map";
+import { FARM, plotAt, plotTile } from "./farm-map";
 
 test("the farm is a rectangle of known tiles", () => {
-  for (const row of FARM) {
-    expect(row).toHaveLength(FARM[0].length);
+  for (const row of FARM.rows) {
+    expect(row).toHaveLength(FARM.width);
     expect(row).toMatch(/^[.,~#fSHTCbmx]+$/);
   }
-  expect(FARM.join("").match(/#/g)).toHaveLength(24);
+  expect(FARM.rows.join("").match(/#/g)).toHaveLength(24);
 });
 
 test("the player can walk from the start to every plot and to the road out", () => {
-  const start = findTile("S");
+  const start = FARM.findTile("S");
   // The house is wider than its tile: 5 tiles across, 2 deep.
-  const house = findTile("H");
+  const house = FARM.findTile("H");
   const blocked = (x: number, y: number) =>
-    !/[.,#S]/.test(tileAt(x, y) ?? "~") || (Math.abs(x - house.x) <= 2 && (y === house.y || y === house.y - 1));
+    !/[.,#S]/.test(FARM.tileAt(x, y) ?? "~") || (Math.abs(x - house.x) <= 2 && (y === house.y || y === house.y - 1));
   const seen = new Set([`${start.x},${start.y}`]);
   const queue = [start];
   for (const { x, y } of queue) {
@@ -24,16 +24,16 @@ test("the player can walk from the start to every plot and to the road out", () 
       queue.push({ x: nx, y: ny });
     }
   }
-  const plots = FARM.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === "#" ? [`${x},${y}`] : [])));
+  const plots = FARM.rows.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === "#" ? [`${x},${y}`] : [])));
   expect(plots.filter((plot) => !seen.has(plot))).toEqual([]);
-  expect(seen).toContain(`${FARM[0].length - 1},12`);
+  expect(seen).toContain(`${FARM.width - 1},12`);
 });
 
 test("terrain joins its neighbors", () => {
-  const corner = findTile("f");
-  expect(joins(corner.x, corner.y)).toBe(2 + 4);
-  const start = findTile("S");
-  expect(joins(start.x, start.y)).toBe(1 + 4);
+  const corner = FARM.findTile("f");
+  expect(FARM.joins(corner.x, corner.y)).toBe(2 + 4);
+  const start = FARM.findTile("S");
+  expect(FARM.joins(start.x, start.y)).toBe(1 + 4);
 });
 
 test("every plot number has its own tile", () => {

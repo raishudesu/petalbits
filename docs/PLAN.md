@@ -13,6 +13,8 @@ give them to people. It builds on the bouquet and avatar editors of `petalbit`, 
 - Watering works once per planting.
 - Development uses a local Supabase of its own. A hosted project follows before stalls open.
 
+- Public names are two words from fixed lists, with a number when taken. Players choose once, when they open their stall.
+
 ## Core loop
 
 Buy seeds, plant, water, harvest, make a bouquet, sell or gift it, level up, unlock the next seed.
@@ -61,10 +63,12 @@ wraps, outfits and hats.
 - **Flower buyer (NPC):** always buys stems at list price, and bouquets at 1.5 times their stem value.
 - **Stall:** 4 slots, open while the owner is offline. The price is 1 to 3 times the stem value, which limits coin transfers
   between accounts of the same person. A 5% fee slows inflation.
+- Earnings wait at the stall until the owner collects them. The first stall sale of a day gives 50 XP.
+- The town shows up to 8 random open stalls. Players find a friend's stall by name.
 
 ## Gifts
 
-- To a username: the bouquet arrives in the mailbox with a reveal animation and a preset message.
+- To a player name: the bouquet arrives in the mailbox with a reveal animation and a preset message.
 - To a link: an unguessable public page plays the same reveal, without an account.
 
 ## Technology
@@ -81,7 +85,7 @@ wraps, outfits and hats.
 2. **Farming:** accounts, plots, seeds, inventory, NPC buyer, levels. The shop is a menu until the town exists.
 3. **Bouquets:** port the bouquet and avatar editors, and connect them to the inventory and the small avatar. Every wrap and
    outfit is free until step 6 sets prices.
-4. **Stalls:** town square, listing, buying. Needs a publicly hosted Supabase.
+4. **Stalls:** town square, listing, buying. Works on the local Supabase. Strangers can only trade once it is hosted.
 5. **Gifts:** mailbox, gift links, reveal.
 6. **Polish:** phone controls, sound, tutorial, balancing.
 

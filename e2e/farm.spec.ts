@@ -1,23 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { finishGrowing } from "../tests/local-db";
-import { open, playerId } from "./open-farm";
-
-const position = async (page: Page) => {
-  const [x, y] = (await page.locator("canvas").getAttribute("data-player"))!.split(",").map(Number);
-  return { x, y };
-};
-
-/** Walks along one axis to a point. Steps back when a slow frame overshoots it. */
-async function walkTo(page: Page, axis: "x" | "y", target: number) {
-  const [back, ahead] = axis === "x" ? ["a", "d"] : ["w", "s"];
-  await expect(async () => {
-    const away = target - (await position(page))[axis];
-    if (Math.abs(away) <= 5) return;
-    // 80 pixels a second, stopping a little early.
-    await page.keyboard.press(away > 0 ? ahead : back, { delay: Math.max(30, (Math.abs(away) - 4) * 12) });
-    expect(Math.abs(target - (await position(page))[axis])).toBeLessThanOrEqual(5);
-  }).toPass({ timeout: 20_000, intervals: [50] });
-}
+import { open, playerId, position, tapMap, walkTo } from "./open-farm";
 
 /** From the road, through the gate, to the plot on tile 19,8. */
 async function walkToPlot(page: Page) {
@@ -68,13 +51,8 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   await page.keyboard.press("e");
   await expect(page.getByRole("button", { name: "Plant Daisy, 4 seeds" })).toBeVisible();
 
-  // Tapping the plot above walks there and plants too. The zoom is the same rule the game uses.
-  const at = await position(page);
-  const { width, height } = page.viewportSize()!;
-  const zoom = Math.max(2, Math.round(width / 400), Math.ceil(width / 640), Math.ceil(height / 448));
-  const left = Math.min(Math.max(at.x - width / zoom / 2, 0), 640 - width / zoom);
-  const top = Math.min(Math.max(at.y - height / zoom / 2, 0), 448 - height / zoom);
-  await page.mouse.click((19.5 * 16 - left) * zoom, (7.5 * 16 - top) * zoom);
+  // Tapping the plot above walks there and plants too.
+  await tapMap(page, 19.5 * 16, 7.5 * 16);
   await expect(page.getByRole("button", { name: "Plant Daisy, 3 seeds" })).toBeVisible();
   await page.waitForTimeout(700);
   await shot("2-planted");

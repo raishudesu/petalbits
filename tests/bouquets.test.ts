@@ -3,18 +3,8 @@ import { buyerPrice } from "@/shared/game/bouquet-value";
 import { BOUQUET_XP_PER_STEM, PLANTS } from "@/shared/game/catalog";
 import { SLOTS, spritesOf } from "@/shared/scene/manifest";
 import { DEFAULT_AVATAR, isGreenerySlot } from "@/shared/scene/scene";
-import { newGuest } from "./guest";
+import { florist, newGuest, SMALL } from "./guest";
 import { sql } from "./local-db";
-
-/** A guest with stems of every plant. */
-async function florist(stems = 20) {
-  const guest = await newGuest();
-  sql(`insert into public.inventory (owner, plant, stems) select '${guest.id}', id, ${stems} from public.plants`);
-  return guest;
-}
-
-const none = null;
-const SMALL = ["fern", none, none, none, "daisy", "daisy", "waxflower", none, none, none, none, none, none, none];
 
 test("the database agrees with the sprites about places, plants and wraps", async () => {
   expect(SLOTS.map((_, i) => isGreenerySlot(i))).toEqual(SLOTS.map((_, i) => i < 4));
@@ -30,7 +20,7 @@ test("a bouquet uses stems, gives XP and sells for the price shown", async () =>
   let farm = await act("make_bouquet", { paper: "kraft", places: SMALL });
   expect(farm.xp).toBe(4 * BOUQUET_XP_PER_STEM);
   expect(farm.inventory).toMatchObject({ fern: { stems: 19 }, daisy: { stems: 18 }, waxflower: { stems: 19 }, rose: { stems: 20 } });
-  expect(farm.bouquets).toEqual([{ id: expect.any(String), wrap: "kraft", slots: SMALL, mine: true }]);
+  expect(farm.bouquets).toEqual([{ id: expect.any(String), wrap: "kraft", slots: SMALL, mine: true, price: null }]);
 
   const [{ id }] = farm.bouquets;
   const before = farm.coins;
@@ -77,7 +67,7 @@ test("only the maker can sell a bouquet", async () => {
   const refused = "You can only sell bouquets you made and still have";
   expect((await other.call("sell_bouquet", { bouquet_id: id })).error?.message).toBe(refused);
 
-  sql(`update public.bouquets set owner = '${other.id}' where id = '${id}'`); // As a gift will do.
+  sql(`update public.bouquets set owner = '${other.id}', passed_on = true where id = '${id}'`); // As a gift will do.
   expect((await other.act("farm_state")).bouquets).toMatchObject([{ id, mine: false }]);
   expect((await other.call("sell_bouquet", { bouquet_id: id })).error?.message).toBe(refused);
   expect((await maker.call("sell_bouquet", { bouquet_id: id })).error?.message).toBe(refused);
