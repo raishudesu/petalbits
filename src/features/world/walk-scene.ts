@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { controls, enterPlace, getState, type Place, playerPosition, subscribe, toggleMap } from "@/shared/game/farm-store";
+import { controls, enterPlace, getState, type Place, playerPosition, subscribe, toggleMap, type Weather } from "@/shared/game/farm-store";
 import type { Avatar } from "@/shared/scene/scene";
 import type { TileMap } from "./tile-map";
 import { drawWalker, WALKER } from "./walker";
@@ -24,6 +24,20 @@ export const NATURE: Record<string, Thing> = {
 /** The road that leaves a map at one side. */
 export type Exit = { side: "left" | "right"; to: Place };
 
+/** A color over the map, and what falls. Snow colors only the ground and soil, and rain darkens everything except labels. */
+const WEATHER_LOOKS: Record<Exclude<Weather, "sunny">, {
+  color: number; alpha: number; depth: number; texture: string; falling: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig;
+}> = {
+  rain: {
+    color: 0x283860, alpha: 0.25, depth: 8_000, texture: "drop",
+    falling: { speedX: -30, speedY: 220, lifespan: 400, frequency: 10, quantity: 16 },
+  },
+  snow: {
+    color: 0xffffff, alpha: 0.6, depth: 0.4, texture: "__WHITE", // Phaser's own 4x4 white square.
+    falling: { speedX: { min: -10, max: 6 }, speedY: { min: 14, max: 26 }, scale: [0.25, 0.5], lifespan: 4000, frequency: 16 },
+  },
+};
+
 const menuOpen = () => document.querySelector("dialog[open]") !== null;
 
 type Facing = "down" | "up" | "side";
@@ -47,6 +61,8 @@ export abstract class WalkScene extends Phaser.Scene {
   protected facing: Facing = "down";
   private worn: Avatar | null = null;
   private pointerWalks = false;
+  private weather: Weather = "sunny";
+  private weatherObjects: Phaser.GameObjects.GameObject[] = [];
   private goal: { x: number; y: number; arrive: () => void; until: number } | null = null;
 
   constructor(
@@ -76,6 +92,8 @@ export abstract class WalkScene extends Phaser.Scene {
   create({ arriving }: { arriving?: boolean }) {
     this.goal = null;
     this.worn = null;
+    this.weather = "sunny"; // The last visit's weather is gone with its scene.
+    this.weatherObjects = [];
     enterPlace(this.place); // Before subscribing, because the place is not ready to refresh yet.
     this.drawMap();
 
@@ -88,7 +106,12 @@ export abstract class WalkScene extends Phaser.Scene {
         repeat: -1,
       }));
     }
+    if (!this.textures.exists("drop")) {
+      const drop = this.make.graphics({}, false).fillStyle(0x5088d8).fillRect(0, 0, 1, 3).fillStyle(0xc8ecff).fillRect(0, 0, 1, 1);
+      drop.generateTexture("drop", 1, 3).destroy();
+    }
     void this.dressPlayer();
+    this.drawWeather();
 
     const width = this.map.width * TILE;
     const height = this.map.height * TILE;
@@ -124,6 +147,7 @@ export abstract class WalkScene extends Phaser.Scene {
     const unsubscribe = subscribe(() => {
       this.refresh();
       void this.dressPlayer();
+      this.drawWeather();
     });
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true);
     this.scale.on("resize", this.fitCamera, this);
@@ -162,6 +186,25 @@ export abstract class WalkScene extends Phaser.Scene {
         this.block(centerX, bottom, thing.width, thing.height);
       }
     }));
+  }
+
+  /** Covers the whole map, which is small, so the weather does not depend on the camera. */
+  private drawWeather() {
+    const { weather } = getState();
+    if (weather === this.weather) return;
+    this.weather = weather;
+    this.weatherObjects.forEach((object) => object.destroy());
+    this.weatherObjects = [];
+    if (weather === "sunny") return;
+    const { color, alpha, depth, texture, falling } = WEATHER_LOOKS[weather];
+    const width = this.map.width * TILE;
+    const height = this.map.height * TILE;
+    this.weatherObjects = [
+      this.add.rectangle(0, 0, width, height, color, alpha).setOrigin(0).setDepth(depth),
+      this.add.particles(0, 0, texture, {
+        ...falling, x: { min: 0, max: width }, y: { min: -40, max: height }, advance: 4000, // Already falling at the start.
+      }).setDepth(8_001),
+    ];
   }
 
   private groundTile(x: number, y: number) {

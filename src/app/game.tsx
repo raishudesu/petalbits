@@ -15,7 +15,7 @@ import { TouchControls } from "@/features/world/touch-controls/touch-controls";
 import { MiniMap, type Region } from "@/features/world/view-map/mini-map";
 import { TOWN } from "@/features/world/visit-town/town-map";
 import { FARM } from "@/features/world/walk-farm/farm-map";
-import { openFarm, openPanel, toggleSound, useGame } from "@/shared/game/farm-store";
+import { nextWeather, openFarm, openPanel, toggleSound, useGame } from "@/shared/game/farm-store";
 import { DEFAULT_BOUQUET } from "@/shared/scene/scene";
 import { AvatarPanel } from "./avatar-panel";
 import { BouquetPanel } from "./bouquet-panel";
@@ -30,7 +30,7 @@ const REGIONS: Region[] = [
 let opened = false;
 
 export function Game() {
-  const { farm, failed, muted, notice, panel } = useGame();
+  const { farm, failed, muted, notice, panel, weather } = useGame();
   // Lives here, so closing the panel keeps an unfinished bouquet.
   const [draft, setDraft] = useState(DEFAULT_BOUQUET);
   const close = () => openPanel(null);
@@ -66,6 +66,7 @@ export function Game() {
             <button type="button" className="btn" onClick={() => openPanel("bouquet")}>Bouquet</button>
             <button type="button" className="btn" onClick={() => openPanel("avatar")}>Look</button>
             <button type="button" className="btn" onClick={() => openPanel("account")}>Account</button>
+            <button type="button" className="btn btn-quiet" onClick={nextWeather}>Weather: {weather}</button>
             <button type="button" className="btn btn-quiet" onClick={toggleSound}>{muted ? "Sound on" : "Mute"}</button>
           </div>
         </div>

@@ -46,6 +46,9 @@ export type OpenPanel = "shop" | "bouquet" | "avatar" | "account" | "my-stall" |
 
 export type Place = "farm" | "town";
 
+const WEATHERS = ["sunny", "rain", "snow"] as const;
+export type Weather = (typeof WEATHERS)[number];
+
 type State = {
   farm: Farm | null;
   avatar: Avatar;
@@ -56,6 +59,8 @@ type State = {
   place: Place;
   mapHidden: boolean;
   muted: boolean;
+  /** Only for the eye. It does not change how plants grow. */
+  weather: Weather;
   /** Null while the player is a guest. */
   email: string | null;
   /** The seed that empty plots get, or a tool. */
@@ -66,9 +71,11 @@ type State = {
 
 const MAP_HIDDEN = "petalbits-map-hidden";
 const MUTED = "petalbits-muted";
+const WEATHER = "petalbits-weather";
 const stored = (key: string) => typeof localStorage !== "undefined" && localStorage.getItem(key) !== null;
+const storedWeather = () => WEATHERS.find((weather) => stored(WEATHER) && localStorage.getItem(WEATHER) === weather) ?? "sunny";
 
-let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN), muted: stored(MUTED), email: null, held: "can", notice: null };
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN), muted: stored(MUTED), weather: storedWeather(), email: null, held: "can", notice: null };
 /** Where the player stands, in tiles. Not in the state, because it changes on every frame. */
 export const playerPosition = { x: 0, y: 0 };
 
@@ -104,6 +111,11 @@ function store(key: string, on: boolean) {
 }
 export const toggleMap = () => set({ mapHidden: store(MAP_HIDDEN, !state.mapHidden) });
 export const toggleSound = () => set({ muted: store(MUTED, !state.muted) });
+export function nextWeather() {
+  const weather = WEATHERS[(WEATHERS.indexOf(state.weather) + 1) % WEATHERS.length];
+  localStorage.setItem(WEATHER, weather);
+  set({ weather });
+}
 export const openPanel = (panel: OpenPanel | null) => set({ panel });
 
 function receive(farm: Farm) {

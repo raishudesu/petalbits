@@ -40,8 +40,6 @@ export class FarmScene extends WalkScene {
     if (!this.textures.exists("sparkle")) {
       const sparkle = this.make.graphics({}, false).fillStyle(0xffffff).fillRect(2, 0, 1, 5).fillRect(0, 2, 5, 1);
       sparkle.generateTexture("sparkle", 5, 5).destroy();
-      const drop = this.make.graphics({}, false).fillStyle(0x5088d8).fillRect(0, 0, 1, 3).fillStyle(0xc8ecff).fillRect(0, 0, 1, 1);
-      drop.generateTexture("drop", 1, 3).destroy();
     }
     this.plots.clear(); // Left over from the last visit.
     this.can = null;

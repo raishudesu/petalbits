@@ -32,6 +32,7 @@ Buy seeds, plant, water, harvest, make a bouquet, sell or gift it, level up, unl
 - Touch screens get a stick to walk and a Use button that does what E does. Tapping and holding the screen work too.
 - New players see one tip at a time on the farm, chosen from what they have and what is growing. Tips stop at level 2.
 - Short sounds, made in the browser, answer planting, watering, harvesting, coins, bouquets and new levels. A button mutes them.
+- A button changes the weather: sunny, rain or snow. It is only for the eye, stays on the device, and never changes growth.
 - No withering, no energy bar, no penalty for being away.
 
 ## Plants and levels

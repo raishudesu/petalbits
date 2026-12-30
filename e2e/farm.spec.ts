@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { finishGrowing } from "../tests/local-db";
-import { open, playerId, position, tapMap, walkTo } from "./open-farm";
+import { open, playerId, position, tapMap, walkTo, walkToTown } from "./open-farm";
 
 /** From the road, through the gate, to the plot on tile 19,8. */
 async function walkToPlot(page: Page) {
@@ -45,6 +45,29 @@ test("walk around the farm", async ({ page }, info) => {
     await page.waitForTimeout(300);
     expect(Math.abs((await position(page)).x - stopped.x)).toBeLessThan(6);
   } else await expect(stick).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test("change the weather", async ({ page }, info) => {
+  const problems = await open(page);
+  const weather = page.getByRole("button", { name: /^Weather/ });
+  await expect(weather).toHaveText("Weather: sunny");
+  for (const name of ["rain", "snow"]) {
+    await weather.click();
+    await expect(weather).toHaveText(`Weather: ${name}`);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: info.outputPath(`${name}.png`) });
+  }
+
+  // The choice survives a reload, and the town has the same weather.
+  await page.reload();
+  await expect(page.locator("canvas[data-player]")).toBeVisible();
+  await expect(weather).toHaveText("Weather: snow");
+  await walkToTown(page);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: info.outputPath("town.png") });
+  await weather.click();
+  await expect(weather).toHaveText("Weather: sunny");
   expect(problems).toEqual([]);
 });
 
