@@ -4,7 +4,7 @@ import { TileMap } from "../tile-map";
  * The farm, one character per 16 pixel tile.
  * . grass   , path   ~ water   # one of the 24 plots   f fence   S where the player starts, on a path
  * Objects stand on the bottom center of their tile:
- * H house   T tree   C cherry tree   b bush   m mailbox   x shipping crate
+ * H house   T tree   C cherry tree   b bush   x shipping crate
  */
 export const FARM = new TileMap([
   "........................................",
@@ -15,7 +15,7 @@ export const FARM = new TileMap([
   "................f...........f......b....",
   "T...............f.########..f....T.....T",
   ".........H......f.########..f...........",
-  "T.....bb.,..m...f.########..f.......T..T",
+  "T.....bb.,......f.########..f.......T..T",
   ".........S....x.f...........f...T.......",
   "T........,......fffff,,ffffff..........T",
   "...T.....,...........,,.................",

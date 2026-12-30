@@ -1,6 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { finishGrowing } from "../tests/local-db";
-import { open, playerId, position, tapMap, walkTo, walkToTown } from "./open-farm";
+import { changeSave, farmReady, open, position, rawSave, reloadWith, tapMap, walkTo, walkToTown } from "./open-farm";
 
 /** From the road, through the gate, to the plot on tile 19,8. */
 async function walkToPlot(page: Page) {
@@ -126,9 +125,12 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   await tapMap(page, 19.5 * 16, 7.5 * 16);
   await expect(status).toHaveText("Pick a seed to plant here.");
 
-  finishGrowing(await playerId(page));
-  await page.reload();
-  await expect(page.locator("canvas[data-player]")).toBeVisible();
+  await changeSave(page, (save) => {
+    for (const plot of save.plots.filter(({ plant }) => plant)) {
+      plot.plantedAt = Date.now() - 600_000;
+      plot.readyAt = Date.now() - 1000;
+    }
+  });
   await page.waitForTimeout(700);
   await shot("4-ready");
   await walkToPlot(page);
@@ -142,40 +144,28 @@ test("grow a daisy, sell it, and find the farm again", async ({ page }, info) =>
   expect(problems).toEqual([]);
 });
 
-test("a guest keeps the farm with an email, and opens it in another browser", async ({ page, browser }, info) => {
+test("the farm is still there after a reload, without an account", async ({ page }) => {
   const problems = await open(page);
-  const email = `${info.project.name}-${Date.now()}@example.com`;
-  const link = async (after: number) => {
-    let url = "";
-    await expect.poll(async () => {
-      const found = await (await fetch(`http://127.0.0.1:55324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
-      if (found.messages.length <= after) return false;
-      const message = await (await fetch(`http://127.0.0.1:55324/api/v1/message/${found.messages[0].ID}`)).json();
-      url = message.HTML.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&");
-      return true;
-    }).toBe(true);
-    return url;
-  };
-
   await page.getByRole("button", { name: "Get seeds to plant" }).click();
   await page.getByRole("button", { name: "Buy 5 Daisy" }).click();
+  await page.getByRole("button", { name: "Buy 1 Fern" }).click();
   await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Account" }).click();
-  // Typing must reach the field, not the game.
-  await page.getByLabel("Your email").pressSequentially(email);
-  await page.getByRole("button", { name: "Keep this farm" }).click();
-  await expect(page.getByText(`We sent a link to ${email}`)).toBeVisible();
-  await page.goto(await link(0));
-  await page.getByRole("button", { name: "Account" }).click();
-  await expect(page.getByText(`This farm is saved to ${email}`)).toBeVisible();
-
-  const elsewhere = await (await browser.newContext()).newPage();
-  await elsewhere.goto("/");
-  await elsewhere.getByRole("button", { name: "Account" }).click();
-  await elsewhere.getByLabel("Email of that farm").fill(email);
-  await elsewhere.getByRole("button", { name: "Send me a link" }).click();
-  await expect(elsewhere.getByText(`We sent a link to ${email}`)).toBeVisible();
-  await elsewhere.goto(await link(1));
-  await expect(elsewhere.getByRole("button", { name: "Plant Daisy, 5 seeds" })).toBeVisible();
+  await expect(page.getByTestId("coins")).toHaveText("16 coins");
+  await page.reload();
+  await farmReady(page);
+  await expect(page.getByTestId("coins")).toHaveText("16 coins");
+  await expect(page.getByRole("button", { name: "Plant Daisy, 5 seeds" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Account" })).toHaveCount(0);
   expect(problems).toEqual([]);
+});
+
+test("a save the game cannot read is never overwritten", async ({ page }, info) => {
+  await open(page);
+  for (const broken of ["{not json", '{"version":1,"coins":"many"}']) {
+    await reloadWith(page, broken);
+    await expect(page.getByText("The save was left untouched.")).toBeVisible();
+    await expect(page.locator("canvas[data-player]")).toHaveCount(0);
+    expect(await rawSave(page)).toBe(broken);
+  }
+  await page.screenshot({ path: info.outputPath("failed.png") });
 });

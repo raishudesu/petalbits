@@ -1,4 +1,4 @@
-/** Players build their public name from these words, so nobody can write something hurtful. Same lists as in the database. */
+/** Every stall keeper in town is named with one word of each list. */
 export const FIRST_WORDS = [
   "Amber", "Breezy", "Bright", "Clover", "Cozy", "Dewy", "Early", "Fern", "Gentle", "Golden", "Happy", "Hazel", "Honey", "Ivory",
   "Lucky", "Maple", "Merry", "Mint", "Misty", "Moss", "Peachy", "Quiet", "Rosy", "Silver", "Sleepy", "Sunny", "Velvet", "Warm",

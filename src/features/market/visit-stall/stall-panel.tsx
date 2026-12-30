@@ -34,7 +34,7 @@ export function StallPanel({ name, onClose }: { name: string; onClose: () => voi
       </ul>
       <div>
         <p role="status" className="text-sm">{message !== null && notice && notice.key > message ? notice.text : ""}</p>
-        <p className="text-sm text-muted">Bouquets you buy are yours to keep or give away. They cannot be sold again.</p>
+        <p className="text-sm text-muted">Bouquets you buy are yours to keep. They cannot be sold again.</p>
       </div>
     </Panel>
   );

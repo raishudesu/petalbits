@@ -31,7 +31,7 @@ export function ShopPanel({ onClose }: { onClose: () => void }) {
                     {bouquet.mine && (
                       <button type="button" className="btn btn-earn px-2.5" onClick={() => sellBouquet(bouquet)}>Sell: {buyerPrice(bouquet.slots)}</button>
                     )}
-                    <button type="button" className="btn btn-quiet px-2.5" onClick={() => openPanel({ gift: bouquet.id })}>Give</button>
+                    <button type="button" className="btn btn-quiet px-2.5" onClick={() => openPanel({ picture: bouquet.id })}>Save picture</button>
                   </>
                 )}
               </li>

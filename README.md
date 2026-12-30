@@ -1,23 +1,35 @@
 # Petalbits
 
-A cozy pixel-art game about growing flowers and giving bouquets. Plan: `docs/PLAN.md`.
+A cozy pixel-art game about growing flowers and making bouquets. It is single player and works offline. Plan: `docs/PLAN.md`.
+
+## Play
+
+```sh
+docker compose up -d --build     # http://localhost:3030
+```
+
+Building needs the internet for packages and fonts. Playing does not. The game starts again with Docker until you run
+`docker compose down`, which does not touch your farm. `PORT=4000 docker compose up -d` uses another port.
+
+## Your farm
+
+The farm is saved in the browser, in the localStorage of `http://localhost:3030`.
+
+- Clearing the site data in the browser deletes the farm. There is no other copy.
+- Another browser, port or address, also `http://127.0.0.1:3030`, has its own farm.
+
+## Development
 
 ```sh
 pnpm install
-cp .env.example .env.local
-pnpm exec supabase start     # needs Docker
-pnpm dev                     # http://localhost:3000
+pnpm dev     # http://localhost:3000
 ```
-
-Emails sent by the local Supabase arrive at http://127.0.0.1:55324. `pnpm exec supabase stop` stops it and keeps the data.
-`pnpm exec supabase db reset` applies the migrations again and deletes all local farms.
 
 | Command | What it checks |
 |---|---|
 | `pnpm lint` | Code style and the slice import rules |
 | `pnpm typecheck` | Types |
 | `pnpm test` | Game logic |
-| `pnpm test:db` | The database rules, against the local Supabase |
-| `pnpm build && pnpm test:e2e` | The game in Chrome, at desktop and phone size. Needs the local Supabase |
+| `pnpm test:e2e` | The game in Chrome, at desktop and phone size. Builds and starts the Docker container on port 3030 first |
 
 After changing world art, run its script in `tools/sprites/` (needs Pillow).

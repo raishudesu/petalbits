@@ -1,78 +1,78 @@
 import { expect, test } from "@playwright/test";
-import { sql } from "../tests/local-db";
-import { open, playerId, tapMap, walkTo, walkToTown } from "./open-farm";
+import { changeSave, open, readSave, tapMap, walkTo, walkToTown } from "./open-farm";
 
 const OWN_STALL = { x: 8.5 * 16, y: 18 * 16 - 20 };
+const FIRST_STALL = { x: 14.5 * 16, y: 18 * 16 - 20 };
 
-test("sell a bouquet to another player in town", async ({ page, browser }, info) => {
-  test.setTimeout(90_000); // Three walks to town.
-  const shot = (name: string, of = page) => of.screenshot({ path: info.outputPath(`${name}.png`) });
+test("buy a bouquet in town and sell one on the own stall", async ({ page }, info) => {
+  test.setTimeout(90_000); // Two walks to town.
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
   const problems = await open(page);
-  const seller = await playerId(page);
   // 1.5 × (130 + 130 + 5) = 397, and on a stall 265 to 795.
-  sql(`insert into public.inventory (owner, plant, stems) values ('${seller}', 'rose', 2), ('${seller}', 'daisy', 1)`);
-  await page.reload();
+  await changeSave(page, (save) => {
+    save.inventory = { rose: { seeds: 0, stems: 2 }, daisy: { seeds: 0, stems: 1 } };
+    save.coins = 100_000;
+  });
   await page.getByRole("button", { name: "Bouquet" }).click();
   await page.getByRole("button", { name: "Add Rose" }).click();
   await page.getByRole("button", { name: "Add Rose" }).click();
   await page.getByRole("button", { name: "Add Daisy" }).click();
   await page.getByRole("button", { name: "Make bouquet" }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeHidden();
 
   await walkToTown(page);
   await page.waitForTimeout(700);
   await shot("1-town");
   await tapMap(page, OWN_STALL.x, OWN_STALL.y);
-  const stall = page.getByRole("dialog");
-  await stall.getByLabel("First word").selectOption("Velvet");
-  await stall.getByLabel("Second word").selectOption("Teapot");
-  await stall.getByRole("button", { name: "Keep this name" }).click();
-  await expect(stall.getByText("Ready to sell")).toBeVisible();
-  const name = await stall.getByRole("heading", { level: 2 }).innerText();
-  expect(name).toMatch(/^Velvet Teapot( \d+)?$/);
-  await expect(stall.getByText("Price: 530 coins")).toBeVisible();
+  await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Your stall");
+  await expect(dialog.getByText("Ready to sell")).toBeVisible();
+  await expect(dialog.getByText("Price: 530 coins")).toBeVisible();
   await shot("2-set-price");
-  await stall.getByRole("button", { name: "Put on stall" }).click();
-  await expect(stall.getByText("On your stall (1 of 4)")).toBeVisible();
+  await dialog.getByRole("button", { name: "Put on stall" }).click();
+  await expect(dialog.getByText("On your stall (1 of 4)")).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
 
-  // Another player finds the stall by name and buys.
-  const other = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
-  const otherProblems = await open(other);
-  sql(`update public.profiles set coins = 600 where id = '${await playerId(other)}'`);
-  await walkToTown(other);
-  await other.waitForTimeout(700);
-  await shot("3-town-with-stalls", other);
-  await tapMap(other, OWN_STALL.x, OWN_STALL.y);
-  await other.getByLabel("Visit a friend's stall by name").fill(name.toLowerCase());
-  await other.getByRole("button", { name: "Visit" }).click();
-  await expect(other.getByRole("dialog", { name, exact: true })).toBeVisible();
-  await other.waitForTimeout(300);
-  await shot("4-buy", other);
-  await other.getByRole("button", { name: "Buy: 530" }).click();
-  await expect(other.getByText("You have 70 coins")).toBeVisible();
-  await expect(other.getByText("Sold out for now.")).toBeVisible();
-  await other.getByRole("button", { name: "Close" }).click();
-  await other.getByRole("button", { name: "Shop", exact: true }).click();
-  await expect(other.getByRole("button", { name: "Give" })).toBeVisible();
-  await expect(other.getByRole("button", { name: /^Sell: / })).toBeHidden();
+  // A seller in town has a name and at least one bouquet.
+  await walkTo(page, "x", FIRST_STALL.x);
+  await page.waitForTimeout(300);
+  await shot("3-stalls");
+  await tapMap(page, FIRST_STALL.x, FIRST_STALL.y);
+  await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(/^[A-Z]\w+ [A-Z]\w+$/);
+  const offers = dialog.getByRole("button", { name: /^Buy: / });
+  const count = await offers.count();
+  expect(count).toBeGreaterThan(0);
+  const price = Number((await offers.first().innerText()).replace(/\D/g, ""));
+  expect(price).toBeGreaterThan(0);
+  await page.waitForTimeout(300);
+  await shot("4-buy");
+  await offers.first().click();
+  await expect(dialog.getByText(`You have ${(100_000 - price).toLocaleString("en")} coins`)).toBeVisible();
+  await expect(offers).toHaveCount(count - 1);
+  await dialog.getByRole("button", { name: "Close" }).click();
 
-  // The bouquet is gone, so the stall is closed.
-  await other.getByRole("button", { name: "Close" }).click();
-  await tapMap(other, OWN_STALL.x, OWN_STALL.y);
-  await other.getByLabel("Visit a friend's stall by name").fill(name);
-  await other.getByRole("button", { name: "Visit" }).click();
-  await expect(other.getByRole("dialog").getByText(`${name} sells nothing right now`)).toBeVisible();
+  // One bouquet is on the stall. The bought one can be kept, not sold.
+  await page.getByRole("button", { name: "Shop", exact: true }).click();
+  await expect(dialog.getByRole("img", { name: /holding a bouquet/ })).toHaveCount(2);
+  await expect(dialog.getByText("On your stall")).toHaveCount(1);
+  await expect(dialog.getByRole("button", { name: "Save picture" })).toHaveCount(1);
+  await expect(dialog.getByRole("button", { name: /^Sell: / })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Close" }).click();
 
-  await other.close(); // A second running game slows the first one down.
-
-  // The seller comes back later and collects.
-  await page.reload();
+  // A customer comes while the player is away.
+  await changeSave(page, (save) => {
+    const listed = save.bouquets.filter((bouquet) => bouquet.price !== null);
+    expect(listed).toMatchObject([{ price: 530, mine: true, soldAt: expect.any(Number) }]);
+    expect(listed[0].soldAt).toBeGreaterThan(Date.now());
+    listed[0].soldAt = Date.now() - 1000;
+  });
   await expect(page.getByRole("status").filter({ hasText: "earned 503 coins" })).toBeVisible();
   await walkToTown(page);
   await tapMap(page, OWN_STALL.x, OWN_STALL.y);
   await page.getByRole("button", { name: "Collect 503 coins" }).click();
-  await expect(page.getByTestId("coins")).toHaveText("523 coins");
-  expect([...problems, ...otherProblems]).toEqual([]);
+  await expect(page.getByTestId("coins")).toHaveText(`${(100_503 - price).toLocaleString("en")} coins`);
+  expect((await readSave(page)).bouquets).toMatchObject([{ mine: false }]);
+  expect(problems).toEqual([]);
 });
 
 test("the shop in town opens with E, and the road leads back to the farm", async ({ page }, info) => {

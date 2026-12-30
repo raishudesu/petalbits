@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { sql } from "../tests/local-db";
-import { open, playerId } from "./open-farm";
+import { changeSave, open } from "./open-farm";
 
 test("make a bouquet from harvested stems and sell it", async ({ page }, info) => {
   const problems = await open(page);
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
-  sql(`insert into public.inventory (owner, plant, stems) values
-       ('${await playerId(page)}', 'rose', 2), ('${await playerId(page)}', 'daisy', 1), ('${await playerId(page)}', 'fern', 1)`);
-  sql(`update public.profiles set coins = 140 where id = '${await playerId(page)}'`); // 120 for the pink paper.
-  await page.reload();
+  await changeSave(page, (save) => {
+    save.inventory = { rose: { seeds: 0, stems: 2 }, daisy: { seeds: 0, stems: 1 }, fern: { seeds: 0, stems: 1 } };
+    save.coins = 140; // 120 for the pink paper.
+  });
   await page.getByRole("button", { name: "Bouquet" }).click();
   const make = page.getByRole("button", { name: "Make bouquet" });
   await expect(make).toBeDisabled();
@@ -50,8 +49,8 @@ test("a new look shows on the farm and stays", async ({ page }, info) => {
   await page.getByRole("button", { name: "Look", exact: true }).click();
   await page.getByText("Straw hat").click();
   await expect(page.getByRole("button", { name: "Buy for 250 and save" })).toBeDisabled(); // 20 coins are not enough.
-  sql(`update public.profiles set coins = 250 where id = '${await playerId(page)}'`);
-  await page.reload();
+  await page.getByRole("button", { name: "Close" }).click();
+  await changeSave(page, (save) => { save.coins = 250; });
   await page.getByRole("button", { name: "Look", exact: true }).click();
   await page.getByText("Curly").click();
   await page.getByTitle("Espresso").click();

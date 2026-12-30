@@ -26,7 +26,7 @@ const eslintConfig = defineConfig([
     files: ["src/shared/**"],
     rules: { "no-restricted-imports": ["error", { patterns: [upward] }] },
   },
-  globalIgnores([".next/**", "next-env.d.ts", "test-results/**"]),
+  globalIgnores([".next/**", "out/**", "next-env.d.ts", "test-results/**"]),
 ]);
 
 export default eslintConfig;

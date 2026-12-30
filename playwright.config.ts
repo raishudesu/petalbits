@@ -5,10 +5,10 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3, // More makes the game too slow to play.
   timeout: 60_000,
-  use: { baseURL: "http://localhost:3210", channel: "chrome", trace: "retain-on-failure", screenshot: "only-on-failure" },
+  // Traces slow every test down. Debug one with: playwright test --trace on
+  use: { baseURL: "http://localhost:3030", channel: "chrome", screenshot: "only-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" } },
   ],
-  webServer: { command: "pnpm start --port 3210", url: "http://localhost:3210", reuseExistingServer: false },
 });

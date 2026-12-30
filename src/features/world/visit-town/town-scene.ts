@@ -14,8 +14,8 @@ type Door = { box: Phaser.Geom.Rectangle; front: Spot; open: () => void };
 
 export class TownScene extends WalkScene {
   private doors: Door[] = [];
-  /** The stalls on screen. Undefined before the first drawing. */
-  private stalls: Stall[] | null | undefined;
+  /** The stalls on screen. Null before the first drawing. */
+  private stalls: Stall[] | null = null;
   private drawn: Phaser.GameObjects.GameObject[] = [];
   private ownLabel!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
@@ -36,7 +36,7 @@ export class TownScene extends WalkScene {
 
   create(data: { arriving?: boolean }) {
     super.create(data);
-    this.stalls = undefined;
+    this.stalls = null;
     this.drawn = [];
     this.doors = [];
     const shop = TOWN.findTile("P");
@@ -47,7 +47,7 @@ export class TownScene extends WalkScene {
     this.ownLabel = this.label((OWN_SPOT.x + 0.5) * TILE, (OWN_SPOT.y + 1) * TILE - 47, "Your stall");
     this.addDoor(OWN_SPOT, 44, 46, () => openPanel("my-stall"));
     for (const spot of [OWN_SPOT, ...STALL_SPOTS]) this.block((spot.x + 0.5) * TILE, (spot.y + 1) * TILE, 42, 20);
-    void loadTown();
+    loadTown();
     this.refresh();
   }
 
@@ -72,11 +72,11 @@ export class TownScene extends WalkScene {
     return this.doors.filter((door) => away(door) < REACH).sort((a, b) => away(a) - away(b))[0];
   }
 
-  /** Draws the stalls again when other ones opened. */
+  /** Draws the stalls again when one of them changed. */
   protected refresh() {
     const { town, farm } = getState();
     this.ownLabel.setText(farm?.stallCoins ? `Your stall: ${farm.stallCoins} coins` : "Your stall");
-    if (town === this.stalls) return;
+    if (!town || town === this.stalls) return;
     this.stalls = town;
     this.drawn.forEach((object) => object.destroy());
     this.drawn = [];
@@ -84,11 +84,8 @@ export class TownScene extends WalkScene {
     STALL_SPOTS.forEach((spot, i) => {
       const x = (spot.x + 0.5) * TILE;
       const bottom = (spot.y + 1) * TILE;
-      const stall = town?.[i];
-      const stand = this.add.image(x, bottom, AWNINGS[i % AWNINGS.length]).setOrigin(0.5, 1).setDepth(bottom);
-      this.drawn.push(stand);
-      // Free places look like closed stands.
-      if (!stall) return void stand.setTint(0xb8b8c8);
+      const stall = town[i];
+      this.drawn.push(this.add.image(x, bottom, AWNINGS[i % AWNINGS.length]).setOrigin(0.5, 1).setDepth(bottom));
       this.drawn.push(this.label(x, bottom - 47, stall.name));
       this.addDoor(spot, 44, 46, () => openPanel({ stall: stall.name }));
       void this.addKeeper(stall.avatar, i, x, bottom);

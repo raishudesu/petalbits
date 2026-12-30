@@ -57,3 +57,33 @@ export async function renderScene(scene: Scene): Promise<HTMLCanvasElement> {
   });
   return canvas;
 }
+
+// "MADE WITH PETALBITS", one character per scene pixel.
+const WATERMARK = [
+  "#...#.###.##..###...#...#.#.###.#.#...###.###.###.###.#...##..#.###.###",
+  "##.##.#.#.#.#.#.....#...#.#..#..#.#...#.#.#....#..#.#.#...#.#.#..#..#..",
+  "#.#.#.###.#.#.##....#.#.#.#..#..###...###.##...#..###.#...##..#..#..###",
+  "#...#.#.#.#.#.#.....##.##.#..#..#.#...#...#....#..#.#.#...#.#.#..#....#",
+  "#...#.#.#.##..###...#...#.#..#..#.#...#...###..#..#.#.###.##..#..#..###",
+];
+
+function drawWatermark(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#1c1420";
+  const left = CANVAS.width - WATERMARK[0].length - 4;
+  const top = CANVAS.height - WATERMARK.length - 4;
+  WATERMARK.forEach((row, y) =>
+    [...row].forEach((pixel, x) => pixel === "#" && ctx.fillRect(left + x, top + y, 1, 1)));
+}
+
+/** The finished picture, enlarged and marked. */
+export async function sceneToPng(scene: Scene, scale = 8): Promise<Blob> {
+  const source = await renderScene(scene);
+  drawWatermark(source.getContext("2d")!);
+  const canvas = newCanvas(source.width * scale, source.height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not create the PNG"))), "image/png"),
+  );
+}

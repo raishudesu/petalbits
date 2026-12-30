@@ -40,7 +40,7 @@ const ACTIVE: Visit[] = [12, 20].map((hour) => ({ hour, minutes: 60 }));
 /**
  * Plays until 2 days after the maximum level, so that peonies are grown too. The player sows the best earner that fits
  * the time left, keeps about 4 greenery for every 10 blooms, turns all stems into bouquets for the flower buyer, and
- * buys a plot when savings are twice its price. Stall sales are left out, because they depend on other players.
+ * buys a plot when savings are twice its price. Stall sales are left out, so a player who uses the stall is faster.
  */
 function simulate(visits: Visit[], coins = STARTING_COINS) {
   const schedule = (n: number) =>
@@ -184,12 +184,6 @@ describe("coins", () => {
   it("lets a player with nothing recover, because a level 1 seed is free", () => {
     expect(ids.some((id) => PLANTS[id].level === 1 && PLANTS[id].seedPrice === 0)).toBe(true);
     expect(simulate(CASUAL, 0).levelAt[1]).toBeLessThanOrEqual(600);
-  });
-
-  // Seeds cannot be sold and bouquets cannot be resold, so new accounts are the only source of coins without plants.
-  it("makes one round of free daisies earn more than the starting coins of a new account", () => {
-    const round = STARTING_PLOTS * PLANTS.daisy.sellPrice * NPC_BOUQUET_MULTIPLIER;
-    expect(STARTING_COINS).toBeLessThan(round);
   });
 
   it("sells 18 extra plots at rising prices, all affordable before the maximum level", () => {

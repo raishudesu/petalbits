@@ -8,7 +8,7 @@ const geistPixel = Geist_Pixel({ variable: "--font-geist-pixel", weight: "400", 
 
 export const metadata: Metadata = {
   title: "Petalbits",
-  description: "A cozy pixel-art game about growing flowers and giving bouquets.",
+  description: "A cozy pixel-art game about growing flowers and making bouquets.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,17 +1,57 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
-/** Fails the test on any browser error, and opens the farm as a new guest. */
+const SAVE = "petalbits-save";
+
+/** The parts of the save that tests read or change. The rest stays as the game wrote it. */
+type Save = {
+  coins: number;
+  plots: { plant: string | null; plantedAt: number | null; readyAt: number | null }[];
+  inventory: Record<string, { seeds: number; stems: number }>;
+  bouquets: { id: string; mine: boolean; price: number | null; soldAt: number | null; wrap: string; slots: (string | null)[] }[];
+};
+
+/** Collects browser errors and requests to other hosts, and opens the farm as a new player. */
 export async function open(page: Page) {
   const problems: string[] = [];
+  const { host } = new URL(test.info().project.use.baseURL!);
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (!["blob:", "data:"].includes(url.protocol) && url.host !== host) problems.push(`Request to ${url.href}`);
+  });
   await page.goto("/");
-  await expect(page.locator("canvas[data-player]")).toBeVisible();
+  await farmReady(page);
   return problems;
 }
 
-export const playerId = (page: Page): Promise<string> => page.evaluate(() =>
-  JSON.parse(localStorage.getItem(Object.keys(localStorage).find((key) => key.endsWith("-auth-token"))!)!).user.id);
+export const farmReady = (page: Page) => expect(page.locator("canvas[data-player]")).toBeVisible();
+
+export const rawSave = (page: Page) => page.evaluate((key) => localStorage.getItem(key), SAVE);
+
+export async function readSave(page: Page): Promise<Save> {
+  if (await rawSave(page) === null) {
+    // The game writes its save on the first action.
+    await page.getByRole("button", { name: "Shop", exact: true }).click();
+    await page.getByRole("button", { name: "Buy 1 Daisy" }).click();
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect.poll(() => rawSave(page)).not.toBeNull();
+  }
+  return JSON.parse((await rawSave(page))!);
+}
+
+/** Replaces the save and opens the game again. */
+export async function reloadWith(page: Page, save: string) {
+  await page.evaluate(([key, text]) => localStorage.setItem(key, text), [SAVE, save]);
+  await page.reload();
+}
+
+export async function changeSave(page: Page, change: (save: Save) => void) {
+  const save = await readSave(page);
+  change(save);
+  await reloadWith(page, JSON.stringify(save));
+  await farmReady(page);
+}
 
 export const position = async (page: Page) => {
   const [x, y] = (await page.locator("canvas[data-player]").getAttribute("data-player"))!.split(",").map(Number);

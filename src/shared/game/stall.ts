@@ -14,3 +14,6 @@ export function priceRange(slots: Bouquet["slots"]) {
 
 /** What the seller gets after the 5% fee. */
 export const afterFee = (price: number) => Math.floor((price * 95) / 100);
+
+/** How long a customer takes to buy a bouquet: 5 minutes at the lowest price, 45 minutes at the highest. In milliseconds. */
+export const customerWait = (slots: Bouquet["slots"], price: number) => Math.round(5 * 60_000 * (price / stemValue(slots)) ** 2);

@@ -1,0 +1,6 @@
+services:
+  petalbits:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-3030}:80"
+    restart: unless-stopped

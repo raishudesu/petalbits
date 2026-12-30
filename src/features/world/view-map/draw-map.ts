@@ -36,7 +36,7 @@ const TREE = (light: string, dark: string) => `
 const ICONS: Record<string, string> = {
   T: TREE("L", "G"), C: TREE("p", "P"), b: ".LL.\nLLLG\n.GG.",
   H: HOUSE("r"), P: HOUSE("b"), O: STALL.replaceAll("r", "y"),
-  F: ".sssss.\nsbbWbbs\nsbWWWbs\nsbbWbbs\n.sssss.", l: "y\no\no", m: "pp\noo\no.", x: "KKK\nKKK",
+  F: ".sssss.\nsbbWbbs\nsbWWWbs\nsbbWbbs\n.sssss.", l: "y\no\no", x: "KKK\nKKK",
   ...Object.fromEntries(["1", "2", "3", "4", "5", "6", "7", "8"].map((spot) => [spot, STALL])),
 };
 

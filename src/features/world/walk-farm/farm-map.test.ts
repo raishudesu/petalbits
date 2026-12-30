@@ -4,7 +4,7 @@ import { FARM, plotAt, plotTile } from "./farm-map";
 test("the farm is a rectangle of known tiles", () => {
   for (const row of FARM.rows) {
     expect(row).toHaveLength(FARM.width);
-    expect(row).toMatch(/^[.,~#fSHTCbmx]+$/);
+    expect(row).toMatch(/^[.,~#fSHTCbx]+$/);
   }
   expect(FARM.rows.join("").match(/#/g)).toHaveLength(24);
 });

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { serverNow, useGame } from "@/shared/game/farm-store";
+import { useGame } from "@/shared/game/farm-store";
 import { nextTip } from "./next-tip";
 
 export function TipCard() {
   const { farm, place } = useGame();
-  const [now, setNow] = useState(serverNow);
+  const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const timer = setInterval(() => setNow(serverNow()), 1000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
   const tip = farm && place === "farm" && nextTip(farm, now);

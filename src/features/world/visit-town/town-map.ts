@@ -4,7 +4,7 @@ import { TileMap } from "../tile-map";
  * The town, one character per 16 pixel tile.
  * . grass   , path   S where the player starts, on a path
  * Objects stand on the bottom center of their tile:
- * P shop   F fountain   l lamp   T tree   C cherry tree   b bush   O the player's stall   1-8 stalls of other players
+ * P shop   F fountain   l lamp   T tree   C cherry tree   b bush   O the player's stall   1-8 stalls of other sellers
  */
 export const TOWN = new TileMap([
   "........................................",

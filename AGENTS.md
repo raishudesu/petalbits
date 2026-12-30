@@ -13,13 +13,14 @@ Every use case has its own directory, `src/features/<feature>/<use-case>/`, hold
 
 ## Game state
 
-- The server decides everything. The browser only calls the public functions in `supabase/migrations/`; it
-  has no access to player tables. A new action is a new function that locks the player first and returns `farm_state()`.
-- `src/shared/game/farm-store.ts` calls those functions and holds the last answer for React and Phaser.
-- Game numbers live twice: `catalog.ts` and `wardrobe.ts` in `src/shared/game/`, and the migration tables. `pnpm test:db` fails when they differ.
-- Public names use the word lists in `src/shared/game/names.ts` and the `name_words` table. Players never write public text.
-- Lock two players in ID order, as `buy_bouquet` does, or they can wait for each other forever.
-- Change the database with a new migration, never by editing one that a hosted project already has.
+- There is no server. `next build` writes a static site to `out/`, and nginx serves it in Docker. Nothing may need a Next.js
+  server or another host at run time.
+- The save is one JSON string in localStorage, under `petalbits-save`. Players have no other copy, so a change to its shape
+  must still read older saves.
+- `src/shared/game/farm-store.ts` holds the farm for React and Phaser. Every action reads the save fresh from localStorage,
+  applies a pure rule, writes it, then updates the store. Two open tabs then never overwrite each other's progress.
+- Game numbers live once, in `src/shared/game/`: `catalog.ts` for plants, `wardrobe.ts` for clothes and wraps.
+- The sellers in town are NPCs. Their names come from the word lists in `src/shared/game/names.ts`.
 
 ## World art
 

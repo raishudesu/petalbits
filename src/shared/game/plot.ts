@@ -1,6 +1,6 @@
 import type { PlantId } from "./catalog";
 
-/** Times are milliseconds since 1970, by the server's clock. */
+/** Times are milliseconds since 1970. */
 export type Plot = { number: number; watered: boolean } & (
   | { plant: null; plantedAt: null; readyAt: null }
   | { plant: PlantId; plantedAt: number; readyAt: number }

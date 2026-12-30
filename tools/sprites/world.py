@@ -254,13 +254,6 @@ def lamp():
     return a.box(1, 2, 9, 10, "Y").rect(2, 3, 3, 4, "W").rect(3, 0, 5, 3, "o")
 
 
-def mailbox():
-    a = Art(14, 22)
-    a.rect(5, 10, 4, 12, "o").rect(6, 10, 2, 11, "K")
-    a.box(0, 2, 13, 10, "p").rect(1, 3, 11, 2, "l").rect(1, 9, 11, 2, "M").rect(3, 6, 5, 3, "W").dot(5, 7, "R")
-    return a.rect(10, 0, 3, 3, "R")
-
-
 def crate():
     a = Art(18, 17).box(0, 3, 18, 14, "K")
     a.rect(1, 4, 16, 2, "k").rect(1, 9, 16, 1, "j").rect(1, 13, 16, 1, "j").rect(3, 6, 2, 10, "j").rect(13, 6, 2, 10, "j")
@@ -319,7 +312,7 @@ def main():
     for name, art in {
         "tree": tree("#64b848", "#4ca040", "#2c7038"),
         "cherry": tree("#ffe0ec", "#ffb0cc", "#e878a4"),
-        "bush": bush(), "house": house(), "mailbox": mailbox(), "crate": crate(), "shovel": shovel(),
+        "bush": bush(), "house": house(), "crate": crate(), "shovel": shovel(),
         "shop": house(("#a8d0ff", "#5088d8", "#28509c"), sign=True), "fountain": fountain(), "lamp": lamp(),
         "stall-rose": stall("W", "#e84860"), "stall-blue": stall("W", "#5088d8"), "stall-green": stall("W", "#4ca040"),
         "stall-gold": stall("W", "#f0b020"),

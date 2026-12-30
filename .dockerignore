@@ -1,0 +1,16 @@
+.git
+.claude
+.env*
+.next
+node_modules
+out
+next-env.d.ts
+*.tsbuildinfo
+compose.yaml
+Dockerfile
+docs
+e2e
+playwright-report
+test-results
+tools
+*.md

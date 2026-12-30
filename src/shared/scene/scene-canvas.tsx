@@ -37,7 +37,7 @@ export function SceneCanvas({ scene, className = "" }: { scene: Scene; className
       />
       {failed && (
         <p role="alert" className="absolute inset-0 grid place-items-center p-4 text-center text-sm">
-          The picture could not load. Check your connection and refresh.
+          The picture could not load. Refresh the page to try again.
         </p>
       )}
     </div>

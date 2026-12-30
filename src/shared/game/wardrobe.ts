@@ -1,6 +1,6 @@
 import type { Avatar } from "../scene/scene";
 
-/** Things that cost coins once, by sprite type and ID. Everything else is free. The database has the same prices. */
+/** Things that cost coins once, by sprite type and ID. Everything else is free. */
 export const ITEM_PRICES: Record<string, number> = {
   "wrap:pink-paper": 120,
   "outfit:sweater": 200,
