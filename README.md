@@ -1,3 +1,5 @@
+<img src="src/app/icon.png" alt="Petalbits logo" width="96" height="96">
+
 # Petalbits
 
 A cozy pixel-art game about growing flowers and making bouquets. It is single player and works offline. Plan: `docs/PLAN.md`.
