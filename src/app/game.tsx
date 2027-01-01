@@ -5,6 +5,7 @@ import { TipCard } from "@/features/farm/follow-tips/tip-card";
 import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
 import { RemovePlantPanel } from "@/features/farm/remove-plant/remove-plant-panel";
 import { ProgressCard } from "@/features/farm/show-progress/progress-card";
+import { HowToPlayPanel } from "@/features/help/learn-to-play/how-to-play-panel";
 import { StallOwnerPanel } from "@/features/market/run-stall/stall-owner-panel";
 import { StallPanel } from "@/features/market/visit-stall/stall-panel";
 import { SavePicturePanel } from "@/features/picture/save-picture/save-picture-panel";
@@ -28,7 +29,7 @@ const REGIONS: Region[] = [
 let opened = false;
 
 export function Game() {
-  const { farm, failed, muted, notice, panel, weather } = useGame();
+  const { farm, failed, guideDone, muted, notice, panel, weather } = useGame();
   // Lives here, so closing the panel keeps an unfinished bouquet.
   const [draft, setDraft] = useState(DEFAULT_BOUQUET);
   const close = () => openPanel(null);
@@ -63,6 +64,7 @@ export function Game() {
             <button type="button" className="btn" onClick={() => openPanel("shop")}>Shop</button>
             <button type="button" className="btn" onClick={() => openPanel("bouquet")}>Bouquet</button>
             <button type="button" className="btn" onClick={() => openPanel("avatar")}>Look</button>
+            {!guideDone && <button type="button" className="btn btn-quiet" onClick={() => openPanel("guide")}>How to play</button>}
             <button type="button" className="btn btn-quiet" onClick={nextWeather}>Weather: {weather}</button>
             <button type="button" className="btn btn-quiet" onClick={toggleSound}>{muted ? "Sound on" : "Mute"}</button>
           </div>
@@ -79,6 +81,7 @@ export function Game() {
       {panel === "shop" && <ShopPanel onClose={close} />}
       {panel === "bouquet" && <BouquetPanel draft={draft} onDraft={setDraft} onClose={close} />}
       {panel === "avatar" && <AvatarPanel onClose={close} />}
+      {panel === "guide" && <HowToPlayPanel onClose={close} />}
       {panel === "my-stall" && <StallOwnerPanel onClose={close} />}
       {typeof panel === "object" && panel && ("stall" in panel
         ? <StallPanel name={panel.stall} onClose={close} />

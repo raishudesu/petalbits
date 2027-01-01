@@ -35,6 +35,8 @@ Buy seeds, plant, water, harvest, make a bouquet, sell it or save its picture, l
 - A small map stays on screen until the player hides it (button, or M). It is drawn from the maps the player walks on, and
   the avatar's head moves on it like a pin. Phones show only the place the player is in.
 - Touch screens get a stick to walk and a Use button that does what E does. Tapping and holding the screen work too.
+- New players first get a guide in six steps: walking, their look, growing, bouquets and coins. A button opens it again until
+  they have seen the last step. Then the guide and its button are gone for good.
 - New players see one tip at a time on the farm, chosen from what they have and what is growing. Tips stop at level 2.
 - Short sounds, made in the browser, answer planting, watering, harvesting, coins, bouquets and new levels. A button mutes them.
 - A button changes the weather: sunny, rain or snow. It is only for the eye, stays on the device, and never changes growth.

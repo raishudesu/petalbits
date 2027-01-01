@@ -11,7 +11,7 @@ import { formatWait, nextTask } from "./plot";
 export type { Farm, OwnedBouquet, Stall };
 
 /** The open menu. A stall is known by its keeper's name, a picture by the ID of the bouquet to save. */
-export type OpenPanel = "shop" | "bouquet" | "avatar" | "my-stall" | { stall: string } | { picture: string } | { removePlant: number };
+export type OpenPanel = "shop" | "bouquet" | "avatar" | "guide" | "my-stall" | { stall: string } | { picture: string } | { removePlant: number };
 
 export type Place = "farm" | "town";
 
@@ -29,6 +29,8 @@ type State = {
   place: Place;
   mapHidden: boolean;
   muted: boolean;
+  /** True when the player has seen the whole guide. It never shows again. */
+  guideDone: boolean;
   /** Only for the eye. It does not change how plants grow. */
   weather: Weather;
   /** The seed that empty plots get, or a tool. */
@@ -39,6 +41,7 @@ type State = {
 
 const MAP_HIDDEN = "petalbits-map-hidden";
 const MUTED = "petalbits-muted";
+const GUIDE_DONE = "petalbits-guide-done";
 const WEATHER = "petalbits-weather";
 const SAVE = "petalbits-save";
 /** Null on the build machine and when the browser blocks storage. */
@@ -51,7 +54,7 @@ function stored(key: string) {
 }
 const storedWeather = () => WEATHERS.find((weather) => stored(WEATHER) === weather) ?? "sunny";
 
-let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN) !== null, muted: stored(MUTED) !== null, weather: storedWeather(), held: "can", notice: null };
+let state: State = { farm: null, avatar: DEFAULT_AVATAR, failed: false, town: null, panel: null, place: "farm", mapHidden: stored(MAP_HIDDEN) !== null, muted: stored(MUTED) !== null, guideDone: stored(GUIDE_DONE) !== null, weather: storedWeather(), held: "can", notice: null };
 /** Where the player stands, in tiles. Not in the state, because it changes on every frame. */
 export const playerPosition = { x: 0, y: 0 };
 
@@ -85,6 +88,7 @@ function store(key: string, on: boolean) {
 }
 export const toggleMap = () => set({ mapHidden: store(MAP_HIDDEN, !state.mapHidden) });
 export const toggleSound = () => set({ muted: store(MUTED, !state.muted) });
+export const finishGuide = () => set({ guideDone: store(GUIDE_DONE, true) });
 export function nextWeather() {
   const weather = WEATHERS[(WEATHERS.indexOf(state.weather) + 1) % WEATHERS.length];
   localStorage.setItem(WEATHER, weather);
@@ -164,11 +168,13 @@ function watch() {
   addEventListener("storage", look); // Another tab changed something.
 }
 
-/** Opens the player's farm. A new player gets a new one. */
+/** Opens the player's farm. A new player gets a new one, and the guide. */
 export async function openFarm() {
   set({ failed: false });
   watch();
+  const isNew = stored(SAVE) === null;
   if (!refresh()) return;
+  if (isNew && !state.guideDone) openPanel("guide");
   const { stallCoins } = state.farm!;
   if (stallCoins) notify(`Your stall in town earned ${stallCoins} coins. Go and collect them.`);
 }

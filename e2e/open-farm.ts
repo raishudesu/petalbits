@@ -10,8 +10,8 @@ type Save = {
   bouquets: { id: string; mine: boolean; price: number | null; soldAt: number | null; wrap: string; slots: (string | null)[] }[];
 };
 
-/** Collects browser errors and requests to other hosts, and opens the farm as a new player. */
-export async function open(page: Page) {
+/** Collects browser errors and requests to other hosts, and opens the farm as a new player who knows the guide. */
+export async function open(page: Page, { guideDone = true } = {}) {
   const problems: string[] = [];
   const { host } = new URL(test.info().project.use.baseURL!);
   page.on("pageerror", (error) => problems.push(error.message));
@@ -20,6 +20,7 @@ export async function open(page: Page) {
     const url = new URL(request.url());
     if (!["blob:", "data:"].includes(url.protocol) && url.host !== host) problems.push(`Request to ${url.href}`);
   });
+  if (guideDone) await page.addInitScript(() => localStorage.setItem("petalbits-guide-done", "1"));
   await page.goto("/");
   await farmReady(page);
   return problems;
