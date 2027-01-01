@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { download } from "@/shared/download";
 import { discardBouquet, useGame } from "@/shared/game/farm-store";
 import { sceneToPng } from "@/shared/scene/render-scene";
 import { BACKGROUNDS } from "@/shared/scene/scene";
@@ -21,14 +22,9 @@ export function SavePicturePanel({ bouquetId, onClose }: { bouquetId: string; on
   if (!bouquet || !scene) return null;
   const picture = scene;
 
-  async function download() {
+  async function savePicture() {
     try {
-      const url = URL.createObjectURL(await sceneToPng(picture));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "petalbits-bouquet.png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      download(await sceneToPng(picture), "petalbits-bouquet.png");
       setError("");
     } catch {
       setError("The picture could not be saved. Please try again.");
@@ -46,7 +42,7 @@ export function SavePicturePanel({ bouquetId, onClose }: { bouquetId: string; on
       <ChoiceGroup label="Background" choices={SWATCHES} value={background} onChange={setBackground} />
       <section className="grid gap-3">
         <p className="text-sm text-muted">You keep the bouquet. The picture has a small Petalbits mark in the corner.</p>
-        <button type="button" className="btn" onClick={download}>Save as PNG</button>
+        <button type="button" className="btn" onClick={savePicture}>Save as PNG</button>
         {error && <p role="alert" className="text-sm text-clay">{error}</p>}
       </section>
       {bouquet.price === null && (confirming ? (

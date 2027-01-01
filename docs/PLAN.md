@@ -17,6 +17,7 @@ These replace the earlier plan for accounts, trading between players, and gifts.
 
 - The game is single player and works offline. It runs in Docker, on the player's own computer.
 - There are no accounts and no player names. The farm is saved in the browser.
+  Players can export it to a file and import it in another browser, which replaces the farm there.
 - The sellers in town are NPCs with random bouquets. NPC customers buy from the player's stall.
 - Players save a bouquet as a PNG with the watermark "MADE WITH PETALBITS", instead of sending a gift or a link.
 

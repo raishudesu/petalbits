@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { TipCard } from "@/features/farm/follow-tips/tip-card";
+import { MoveFarmPanel } from "@/features/farm/move-farm/move-farm-panel";
 import { SeedBar } from "@/features/farm/pick-seed/seed-bar";
 import { RemovePlantPanel } from "@/features/farm/remove-plant/remove-plant-panel";
 import { ProgressCard } from "@/features/farm/show-progress/progress-card";
@@ -65,6 +66,7 @@ export function Game() {
             <button type="button" className="btn" onClick={() => openPanel("bouquet")}>Bouquet</button>
             <button type="button" className="btn" onClick={() => openPanel("avatar")}>Look</button>
             {!guideDone && <button type="button" className="btn btn-quiet" onClick={() => openPanel("guide")}>How to play</button>}
+            <button type="button" className="btn btn-quiet" onClick={() => openPanel("move-farm")}>Move farm</button>
             <button type="button" className="btn btn-quiet" onClick={nextWeather}>Weather: {weather}</button>
             <button type="button" className="btn btn-quiet" onClick={toggleSound}>{muted ? "Sound on" : "Mute"}</button>
           </div>
@@ -82,6 +84,7 @@ export function Game() {
       {panel === "bouquet" && <BouquetPanel draft={draft} onDraft={setDraft} onClose={close} />}
       {panel === "avatar" && <AvatarPanel onClose={close} />}
       {panel === "guide" && <HowToPlayPanel onClose={close} />}
+      {panel === "move-farm" && <MoveFarmPanel onClose={close} />}
       {panel === "my-stall" && <StallOwnerPanel onClose={close} />}
       {typeof panel === "object" && panel && ("stall" in panel
         ? <StallPanel name={panel.stall} onClose={close} />

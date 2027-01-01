@@ -8,10 +8,10 @@ import type { Farm, OwnedBouquet, Save } from "./farm-rules";
 import { newId, type Stall, townStalls } from "./npc-stalls";
 import { formatWait, nextTask } from "./plot";
 
-export type { Farm, OwnedBouquet, Stall };
+export type { Farm, OwnedBouquet, Save, Stall };
 
 /** The open menu. A stall is known by its keeper's name, a picture by the ID of the bouquet to save. */
-export type OpenPanel = "shop" | "bouquet" | "avatar" | "guide" | "my-stall" | { stall: string } | { picture: string } | { removePlant: number };
+export type OpenPanel = "shop" | "bouquet" | "avatar" | "guide" | "move-farm" | "my-stall" | { stall: string } | { picture: string } | { removePlant: number };
 
 export type Place = "farm" | "town";
 
@@ -139,6 +139,24 @@ function write(save: Save): boolean {
     return false;
   }
 }
+
+/** The stored farm as text for a file. Null when it cannot be read. */
+export function exportSave(): string | null {
+  const save = load();
+  return save && JSON.stringify(save);
+}
+
+/** Reads the text of an exported file. Null when it is not a farm. */
+export function parseSave(text: string): Save | null {
+  try {
+    return rules.saveSchema.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
+/** Replaces the stored farm. Reload the page after it. */
+export const importSave = (save: Save) => write(save);
 
 /** Shows what is stored, after the customers who came to the stall since the last look. */
 function refresh(): boolean {

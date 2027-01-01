@@ -124,3 +124,15 @@ test("the player buys a bouquet from a stall in town once", async () => {
   expect(await store.discardBouquet(wanted.id)).toBe(true);
   expect(stored().bouquets).toEqual([]);
 });
+
+test("an exported farm opens in another browser, and a wrong file is refused", async () => {
+  await put({ coins: 777, bouquets: [bouquet] });
+  const text = (await openTab()).exportSave()!;
+  const farm = stored();
+  saved.clear();
+  const other = await openTab();
+  for (const bad of ["", "{}", "null", "[1]", text.replace('"coins":777', '"coins":-1')]) expect(other.parseSave(bad)).toBeNull();
+  expect(other.importSave(other.parseSave(text)!)).toBe(true);
+  expect(stored()).toEqual(farm);
+  expect((await openTab()).getState().farm!.coins).toBe(777);
+});

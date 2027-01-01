@@ -17,8 +17,9 @@ Building needs the internet for packages and fonts. Playing does not. The game s
 
 The farm is saved in the browser, in the localStorage of `http://localhost:3030`.
 
-- Clearing the site data in the browser deletes the farm. There is no other copy.
+- Clearing the site data in the browser deletes the farm. The only other copies are the files you export.
 - Another browser, port or address, also `http://127.0.0.1:3030`, has its own farm.
+- **Move farm** in the game exports the farm to a file. Import that file in the other browser to play on there.
 
 ## Development
 
